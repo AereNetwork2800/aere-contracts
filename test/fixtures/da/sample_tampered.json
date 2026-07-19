@@ -1,0 +1,17 @@
+{
+  "description": "Tampered availability sample (one data byte flipped); NMT inclusion against the data root must FAIL.",
+  "hasher": "sha2-256",
+  "n": 8,
+  "expectAvailable": false,
+  "rustVerdict": false,
+  "dataRoot": {"min":"0x0000000000000000","max":"0x000000000000000f","hash":"0x82f9b3f84d8a0acb8eb032134898907c7870b99fc961fa87e47408a299e83b58"},
+  "sample": {
+    "row": 1,
+    "col": 1,
+    "ns": "0x000000000000000b",
+    "data": "0xee12131415161718",
+    "rowProof": {"index":1,"siblings":[{"min":"0x000000000000000b","max":"0x000000000000000b","hash":"0x6b798d4b73568e88904495f13abd0cba4d053a53f32d4730b1037d2b9b794d4f"},{"min":"0x000000000000000b","max":"0x000000000000000b","hash":"0x9db5ad975c12fd92d96be65a45ae2ff0f47b7fcd3fbbf99efe82408ac7b229ad"},{"min":"0xffffffffffffffff","max":"0xffffffffffffffff","hash":"0x39170333580513159840a1f3ee75d10c2b51aa3b9b3c712c164c2284754cb61a"}]},
+    "rowRoot": {"min":"0x000000000000000b","max":"0xffffffffffffffff","hash":"0x0e93488d4ea375cbe82ea4a40d2d43312c13a790e7109200e92fba76f38a5743"},
+    "outerProof": {"index":1,"siblings":[{"min":"0x0000000000000000","max":"0x0000000000000000","hash":"0xe8036eb4d939b73f611dba072c3535a72621bbb39dc4705b56f7b00ac4150efa"},{"min":"0x0000000000000002","max":"0x0000000000000003","hash":"0x28ce06035a3f2dfb498b47d0787a05f81d64906e17908714fb95fdd186a0f116"},{"min":"0x0000000000000004","max":"0x0000000000000007","hash":"0x9d896f6ac4bfe8a2ff5853de373a13b51d038aee169a3cb62c6711f6e03737b4"},{"min":"0x0000000000000008","max":"0x000000000000000f","hash":"0x50c28b1c6c8393969eabff5cd92af615e4dc067423aaee970e58b490d5117f3b"}]}
+  }
+}

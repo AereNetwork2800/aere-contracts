@@ -1,0 +1,17 @@
+{
+  "description": "Honest availability sample (cell 2,5) of the well-encoded block; NMT inclusion against the data root must hold.",
+  "hasher": "sha2-256",
+  "n": 8,
+  "expectAvailable": true,
+  "rustVerdict": true,
+  "dataRoot": {"min":"0x0000000000000000","max":"0x000000000000000f","hash":"0x82f9b3f84d8a0acb8eb032134898907c7870b99fc961fa87e47408a299e83b58"},
+  "sample": {
+    "row": 2,
+    "col": 5,
+    "ns": "0xffffffffffffffff",
+    "data": "0x0706acadaeaf0607",
+    "rowProof": {"index":5,"siblings":[{"min":"0xffffffffffffffff","max":"0xffffffffffffffff","hash":"0xe2284c59d1345a8311240e029fa943c344608931e5ac4da91dab31d1cd06d82a"},{"min":"0xffffffffffffffff","max":"0xffffffffffffffff","hash":"0x4fa11a15e4be66b2649b918e1ba457c254277ce18a53f7b5b8312d29fd83ef74"},{"min":"0x000000000000000b","max":"0x000000000000000b","hash":"0x3ece0bcb2ba46704062623b292b0a3ad159580e1c0581330811feeb620e42877"}]},
+    "rowRoot": {"min":"0x000000000000000b","max":"0xffffffffffffffff","hash":"0x0aae467bdc0497b30ce584c56f90e67a5f133beca5f1ac448be6f58df3a5f452"},
+    "outerProof": {"index":2,"siblings":[{"min":"0x0000000000000003","max":"0x0000000000000003","hash":"0x825dab538873ace52a9635b4cc2ccb85b70613c777bc1932ed7bc997c26afb5d"},{"min":"0x0000000000000000","max":"0x0000000000000001","hash":"0x061dba03f0ea757777e661a30826b1e4b32a4c09aec80a7dfa0d38a595440f55"},{"min":"0x0000000000000004","max":"0x0000000000000007","hash":"0x9d896f6ac4bfe8a2ff5853de373a13b51d038aee169a3cb62c6711f6e03737b4"},{"min":"0x0000000000000008","max":"0x000000000000000f","hash":"0x50c28b1c6c8393969eabff5cd92af615e4dc067423aaee970e58b490d5117f3b"}]}
+  }
+}

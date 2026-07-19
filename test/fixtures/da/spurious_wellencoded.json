@@ -1,0 +1,18 @@
+{
+  "description": "Spurious bad-encoding challenge over a well-encoded block: the disputed parity cell equals its RS re-encoding, so the verifier must REJECT.",
+  "hasher": "sha2-256",
+  "k": 4,
+  "n": 8,
+  "shareLen": 8,
+  "expectConvict": false,
+  "rustVerdict": false,
+  "dataRoot": {"min":"0x0000000000000000","max":"0x000000000000000f","hash":"0x82f9b3f84d8a0acb8eb032134898907c7870b99fc961fa87e47408a299e83b58"},
+  "proof": {
+    "axis": 0,
+    "index": 0,
+    "root": {"min":"0x000000000000000b","max":"0xffffffffffffffff","hash":"0xbffb2b72672d617779c4f2d6b13a003592a24eaa291c7d331e2b423ba519b7a2"},
+    "outerProof": {"index":0,"siblings":[{"min":"0x0000000000000001","max":"0x0000000000000001","hash":"0xf0d00c413ca22f3ec0a642c4be552b9f827eaef59f1b35920788736120901be1"},{"min":"0x0000000000000002","max":"0x0000000000000003","hash":"0x28ce06035a3f2dfb498b47d0787a05f81d64906e17908714fb95fdd186a0f116"},{"min":"0x0000000000000004","max":"0x0000000000000007","hash":"0x9d896f6ac4bfe8a2ff5853de373a13b51d038aee169a3cb62c6711f6e03737b4"},{"min":"0x0000000000000008","max":"0x000000000000000f","hash":"0x50c28b1c6c8393969eabff5cd92af615e4dc067423aaee970e58b490d5117f3b"}]},
+    "basis": [{"pos":0,"ns":"0x000000000000000b","data":"0x0405060708090a0b","proof":{"index":0,"siblings":[{"min":"0x000000000000000b","max":"0x000000000000000b","hash":"0x16d2ab53259f0af75dc1c6df59e5d915892da0397e59765cfccd945d36371255"},{"min":"0x000000000000000b","max":"0x000000000000000b","hash":"0x355ceffaa2f789f4dee490ab51338eb8f3999565ce00f19c34c14e547c29bd13"},{"min":"0xffffffffffffffff","max":"0xffffffffffffffff","hash":"0x63cf31590116ad7001e8e58743455a3fdc04d33178f2bc82c3f663184681c1bb"}]}},{"pos":1,"ns":"0x000000000000000b","data":"0x08090a0b0c0d0e0f","proof":{"index":1,"siblings":[{"min":"0x000000000000000b","max":"0x000000000000000b","hash":"0xf41cd3e0e6eb2658a390d386c802ff205d87888b93dd10ea241c3f20e6cf6d55"},{"min":"0x000000000000000b","max":"0x000000000000000b","hash":"0x355ceffaa2f789f4dee490ab51338eb8f3999565ce00f19c34c14e547c29bd13"},{"min":"0xffffffffffffffff","max":"0xffffffffffffffff","hash":"0x63cf31590116ad7001e8e58743455a3fdc04d33178f2bc82c3f663184681c1bb"}]}},{"pos":2,"ns":"0x000000000000000b","data":"0x0c0d0e0f10111213","proof":{"index":2,"siblings":[{"min":"0x000000000000000b","max":"0x000000000000000b","hash":"0x329adf2bd16d7f25eb11480ebf5ddaafc4bc97082c9d24db5899a8f40e44f732"},{"min":"0x000000000000000b","max":"0x000000000000000b","hash":"0x145ea8754f54a4cc6c8e0bba80d1fcd36fde95940f422ba94665c77e4baf7f9e"},{"min":"0xffffffffffffffff","max":"0xffffffffffffffff","hash":"0x63cf31590116ad7001e8e58743455a3fdc04d33178f2bc82c3f663184681c1bb"}]}},{"pos":3,"ns":"0x000000000000000b","data":"0x1011121314151617","proof":{"index":3,"siblings":[{"min":"0x000000000000000b","max":"0x000000000000000b","hash":"0xd77643c5a480a124db318e6ff986661e182bfa66da86ab66c4e7004bf104ee2f"},{"min":"0x000000000000000b","max":"0x000000000000000b","hash":"0x145ea8754f54a4cc6c8e0bba80d1fcd36fde95940f422ba94665c77e4baf7f9e"},{"min":"0xffffffffffffffff","max":"0xffffffffffffffff","hash":"0x63cf31590116ad7001e8e58743455a3fdc04d33178f2bc82c3f663184681c1bb"}]}}],
+    "disputed": {"pos":4,"ns":"0xffffffffffffffff","data":"0x0f0e0d0c78797a7b","proof":{"index":4,"siblings":[{"min":"0xffffffffffffffff","max":"0xffffffffffffffff","hash":"0x988cfcc7a302424159cb83c3c50c40c976bab762be116bd3a38b1f323de37346"},{"min":"0xffffffffffffffff","max":"0xffffffffffffffff","hash":"0xf8b6422c194932a58dd367c19155071d1669dbb08b9f77eab191c709cc05aa51"},{"min":"0x000000000000000b","max":"0x000000000000000b","hash":"0x9f618be2e5b4135180b972cfb596839bea995df925f36a3b91423c25da60718f"}]}}
+  }
+}

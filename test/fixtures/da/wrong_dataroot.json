@@ -1,0 +1,18 @@
+{
+  "description": "Genuine bad-row proof presented against the WRONG data root; outer NMT inclusion fails, so the verifier must REJECT.",
+  "hasher": "sha2-256",
+  "k": 4,
+  "n": 8,
+  "shareLen": 8,
+  "expectConvict": false,
+  "rustVerdict": false,
+  "dataRoot": {"min":"0x0000000000000000","max":"0x000000000000000f","hash":"0x82f9b3f84d8a0acb8eb032134898907c7870b99fc961fa87e47408a299e83b58"},
+  "proof": {
+    "axis": 0,
+    "index": 0,
+    "root": {"min":"0x0000000000000007","max":"0xffffffffffffffff","hash":"0x8e65a51c95a5c7425e72f063882affe89ee23f2de0656d54047df2612956efde"},
+    "outerProof": {"index":0,"siblings":[{"min":"0x0000000000000001","max":"0x0000000000000001","hash":"0xa8f4e721f7d54c7b8eaef7278865b3381abe05a3cb1e47657accbe9b518e6514"},{"min":"0x0000000000000002","max":"0x0000000000000003","hash":"0x56d0accd37c4131491edd2b08a1c76adbf3d70c1c2df053fb14d7f58f4b7190f"},{"min":"0x0000000000000004","max":"0x0000000000000007","hash":"0x3314bdbf88512641d0109d872d701097d687113bbf31ea79358af4af0301fe33"},{"min":"0x0000000000000008","max":"0x000000000000000f","hash":"0x16fe35df0215171b6f50c14d612a5a6213e7305df052138bfd4eafd9e84db89d"}]},
+    "basis": [{"pos":0,"ns":"0x0000000000000007","data":"0x08090a0b0c0d0e0f","proof":{"index":0,"siblings":[{"min":"0x0000000000000007","max":"0x0000000000000007","hash":"0x4eca80056e502df21e187f6db2c63c2215445d34581e265d0c68cd7e8ca900f9"},{"min":"0x0000000000000007","max":"0x0000000000000007","hash":"0x57d50031a18ba14410a154f55d7eb43196ec731502df4f14a8657b4ca2ece6f5"},{"min":"0xffffffffffffffff","max":"0xffffffffffffffff","hash":"0x7f7f482de594a17e0ed6158b01f41f141ae00ea5533feda6407970e201b5a03f"}]}},{"pos":1,"ns":"0x0000000000000007","data":"0x0c0d0e0f10111213","proof":{"index":1,"siblings":[{"min":"0x0000000000000007","max":"0x0000000000000007","hash":"0x2266d07be9ba1c6434bbd1a32331782b3280cf1e6cdd95cf8acdb9032a0ce294"},{"min":"0x0000000000000007","max":"0x0000000000000007","hash":"0x57d50031a18ba14410a154f55d7eb43196ec731502df4f14a8657b4ca2ece6f5"},{"min":"0xffffffffffffffff","max":"0xffffffffffffffff","hash":"0x7f7f482de594a17e0ed6158b01f41f141ae00ea5533feda6407970e201b5a03f"}]}},{"pos":2,"ns":"0x0000000000000007","data":"0x1011121314151617","proof":{"index":2,"siblings":[{"min":"0x0000000000000007","max":"0x0000000000000007","hash":"0x7281831b26a5c22395876a6977353c909a98f5a45954c811291950d4af91bd2e"},{"min":"0x0000000000000007","max":"0x0000000000000007","hash":"0xf67bdcb75d9e878eb60e08b755c21a850e97308d9c9cd87e6f4c41a7c60acfa3"},{"min":"0xffffffffffffffff","max":"0xffffffffffffffff","hash":"0x7f7f482de594a17e0ed6158b01f41f141ae00ea5533feda6407970e201b5a03f"}]}},{"pos":3,"ns":"0x0000000000000007","data":"0x1415161718191a1b","proof":{"index":3,"siblings":[{"min":"0x0000000000000007","max":"0x0000000000000007","hash":"0x44134844fda45ee8d86bb0e885980b3ef98a76e9c1b8d46f857aa7ca73f14586"},{"min":"0x0000000000000007","max":"0x0000000000000007","hash":"0xf67bdcb75d9e878eb60e08b755c21a850e97308d9c9cd87e6f4c41a7c60acfa3"},{"min":"0xffffffffffffffff","max":"0xffffffffffffffff","hash":"0x7f7f482de594a17e0ed6158b01f41f141ae00ea5533feda6407970e201b5a03f"}]}}],
+    "disputed": {"pos":4,"ns":"0xffffffffffffffff","data":"0x87797a7be7e6e5e4","proof":{"index":4,"siblings":[{"min":"0xffffffffffffffff","max":"0xffffffffffffffff","hash":"0xc33a8404dd307bce336c971427f233f14e2d2322564c8a8fa0e47de46ea3080f"},{"min":"0xffffffffffffffff","max":"0xffffffffffffffff","hash":"0x4e3b776411609f54cb26db70d0664c663fe4d9fa66e4179f44838a8cded15a0c"},{"min":"0x0000000000000007","max":"0x0000000000000007","hash":"0xdfcae2ecf6dd3cb2cbac4baaa40ecb0d72edcde9400951aeb7d28260bbe20222"}]}}
+  }
+}
