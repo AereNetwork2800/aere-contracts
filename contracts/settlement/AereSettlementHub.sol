@@ -187,11 +187,15 @@ contract AereSettlementHub is Ownable, ReentrancyGuard {
         emit SolverBondDeposited(asset, solver, amount);
     }
 
+    /// @notice Owner slashes a solver bond. The destination is the immutable SINK
+    ///         and the owner cannot redirect it, but delivery is BEST EFFORT: the
+    ///         flush below is a low-level call whose failure is swallowed, so a
+    ///         successful slash does NOT prove the amount reached the sink.
     function slashSolverBond(address asset, address solver, uint256 amount) external onlyOwner nonReentrant {
         uint256 cur = solverBond[asset][solver];
         if (cur < amount) revert InsufficientBond(cur, amount);
         solverBond[asset][solver] = cur - amount;
-        // Slash → AereSink to feed the burn flywheel.
+        // Best-effort push to the immutable SINK; see the failure branch below.
         IERC20(asset).approve(SINK, amount);
         (bool ok, ) = SINK.call(abi.encodeWithSignature("flush(address,uint256)", asset, amount));
         if (!ok) {

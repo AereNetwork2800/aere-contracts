@@ -7,7 +7,17 @@ pragma solidity 0.8.23;
  *         ML-KEM-768 is AERE's post-quantum CONFIDENTIALITY primitive: every other
  *         native PQC precompile is a signature or hash (post-quantum authenticity),
  *         this one makes a Module-Lattice KEM key-agreement transcript verifiable
- *         on chain 2800.
+ *         on a chain where the 0x0AE6 precompile is activated.
+ *
+ * @dev HONEST SCOPE - TESTNET ONLY (as of 2026-07-20). The 0x0AE6 precompile this
+ *      contract wraps is live on the AERE TESTNET ONLY. It is NOT activated on
+ *      mainnet chain 2800, which has exactly the FIVE precompiles 0x0AE1..0x0AE5
+ *      (activated block 9,189,161). On mainnet today a staticcall to 0x0AE6 hits an
+ *      empty account and returns success with EMPTY data, so every length check
+ *      below fails and this contract reports failure rather than a false positive.
+ *      Deploying it on mainnet 2800 is therefore safe but useless until activation,
+ *      which is founder and external-audit gated. Nothing here changes AERE
+ *      consensus, which remains classical secp256k1 ECDSA QBFT.
  *
  *         The precompile performs a DETERMINISTIC ML-KEM.Encaps: given an
  *         encapsulation key `ek` (1184 bytes) and 32-byte encapsulation coins `m`,
@@ -32,7 +42,8 @@ pragma solidity 0.8.23;
  *      to screen a malformed ek.
  */
 contract AereMLKEM768 {
-    /// @dev Native precompile address (AERE Besu PQC fork).
+    /// @dev Native precompile address (AERE Besu PQC fork). TESTNET ONLY: not
+    ///      activated on mainnet chain 2800. See the HONEST SCOPE note above.
     address public constant MLKEM768 = 0x0000000000000000000000000000000000000AE6;
 
     uint256 public constant EK_LEN = 1184; // encapsulation key

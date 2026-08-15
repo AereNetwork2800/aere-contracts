@@ -50,7 +50,7 @@ import "./interfaces/ISeason1.sol";
  *    transaction, and ONLY AFTER an external audit.
  *  - MUST BE EXTERNALLY AUDITED before it is funded. It will custody real
  *    AERE once funded; treat every line as adversarial surface.
- *  - The owner (Foundation multisig) can pause, exclude sybils that have NOT
+ *  - The owner (Foundation account, single-key EOA today, not a multisig) can pause, exclude sybils that have NOT
  *    yet claimed, and claw back only balance beyond the declared reserve ONLY
  *    AFTER a long expiry and ONLY while not paused. The owner CANNOT exclude an
  *    account that has already claimed, CANNOT redirect or freeze a claim that is

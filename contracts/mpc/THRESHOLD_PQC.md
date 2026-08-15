@@ -1,4 +1,4 @@
-# Threshold PQC on AERE — honest maturity assessment
+# Threshold PQC on AERE, honest maturity assessment
 
 Scope: can we make the MPC/TSS custody committee **post-quantum**, i.e. produce a *threshold*
 ML-DSA (Dilithium) / Falcon / SLH-DSA signature where no single party ever holds the whole
@@ -10,9 +10,9 @@ threshold PQC. It is not claimed to work.**
 | Layer | Status on AERE today | Threshold (t-of-n) variant |
 |---|---|---|
 | ECDSA (secp256k1) group signing | shipped here (`AereThresholdRegistry` + `sdk-js/src/mpc`) | **mature protocols exist** (GG20/CGGMP21, DKLs23); non-reconstructing signer is delegated to an audited lib, not reimplemented |
-| ML-DSA-44 verify | LIVE precompile `0x0AE3` (single-key only) | **research** — no standard, no audited production lib |
-| Falcon-512 / 1024 verify | LIVE precompiles `0x0AE1/0x0AE2` (single-key) | **research, hard** — Gaussian sampling resists thresholding |
-| SLH-DSA-128s verify | LIVE precompile `0x0AE4` (single-key) | **effectively N/A** — stateless hash-based, thresholding is impractical |
+| ML-DSA-44 verify | LIVE precompile `0x0AE3` (single-key only) | **research**, no standard, no audited production lib |
+| Falcon-512 / 1024 verify | LIVE precompiles `0x0AE1/0x0AE2` (single-key) | **research, hard**, Gaussian sampling resists thresholding |
+| SLH-DSA-128s verify | LIVE precompile `0x0AE4` (single-key) | **effectively N/A**, stateless hash-based, thresholding is impractical |
 
 The five PQC precompiles verify **ordinary, single-signer** PQC signatures. They have nothing
 to do with the threshold construction and do not make it post-quantum.
@@ -31,7 +31,7 @@ schemes are harder to thresholdise at the signing step, for scheme-specific reas
   noise growth from summing shares. Academic constructions exist (e.g. Cozzo–Smart style
   MPC-Dilithium, and 2023–2024 threshold-Raccoon / threshold lattice-signature papers using
   Raccoon which was *designed* to be thresholdisable), but:
-  - Threshold-friendly schemes like **Raccoon are NOT ML-DSA** — different scheme, not
+  - Threshold-friendly schemes like **Raccoon are NOT ML-DSA**, different scheme, not
     NIST-FIPS-204, and not one of AERE's precompiles. A Raccoon threshold signature would need
     a *new* verifier, not `0x0AE3`.
   - No audited, maintained production library produces a **FIPS-204 ML-DSA** signature from
@@ -45,7 +45,7 @@ schemes are harder to thresholdise at the signing step, for scheme-specific reas
 
 - **SLH-DSA / SPHINCS+ (stateless hash-based).** A signature is a large Merkle/one-time-key
   authentication path. There is no algebraic structure to share; you would essentially need
-  generic MPC over the whole hash-tree signing circuit — impractical (huge SLH-DSA signatures,
+  generic MPC over the whole hash-tree signing circuit, impractical (huge SLH-DSA signatures,
   hash circuits in MPC). Treat as not-applicable for thresholding.
 
 ## What IS honestly available for post-quantum custody today
@@ -57,14 +57,14 @@ Threshold PQC is not the only route to quantum-resistant *custody*. Honest, ship
    **single-key PQC co-signature** (ML-DSA-44 via `0x0AE3`) from a separate quorum device, so a
    quantum attacker must break *both* ECDSA *and* ML-DSA. This is real today: it composes
    `AereThresholdRegistry` with the existing `AerePQCKeyRegistry` / precompiles. It does **not**
-   give you a *threshold* PQC key — the PQC key is single-party — so it trades one property
+   give you a *threshold* PQC key, the PQC key is single-party, so it trades one property
    (distributed PQC key) for another (defence-in-depth). Label it honestly as hybrid, not
    threshold-PQC.
 
 2. **Threshold of independent PQC signers (k-of-n multisig, not TSS).** n parties each hold
    their **own** ML-DSA key; a policy contract accepts when ≥ t *distinct* PQC signatures
    verify. This is a genuine on-chain **multisig** (each precompile call is independent) and is
-   quantum-resistant *and* distributed — but it is an m-of-n **multi-signature**, not a single
+   quantum-resistant *and* distributed, but it is an m-of-n **multi-signature**, not a single
    compact **threshold** signature, and the on-chain cost is t precompile verifications, not
    one. This is buildable today on AERE and is the most honest "distributed PQC" you can ship
    now. It is out of scope for this task (which targets threshold ECDSA TSS) but is the
@@ -73,8 +73,8 @@ Threshold PQC is not the only route to quantum-resistant *custody*. Honest, ship
 ## Recommendation
 
 - **Now:** ship threshold **ECDSA** custody (this deliverable) with an audited GG20/DKLs signer;
-  for PQC assurance use option (2) — a k-of-n **independent-PQC multisig** using the live
-  precompiles — and/or option (1) hybrid co-signing. Do not market either as "threshold PQC".
+  for PQC assurance use option (2), a k-of-n **independent-PQC multisig** using the live
+  precompiles, and/or option (1) hybrid co-signing. Do not market either as "threshold PQC".
 - **Watch:** FIPS-204 threshold standardisation, threshold-Raccoon, and MPC-Dilithium research.
   Revisit true threshold-ML-DSA only when an **audited** library targets the **standardised**
   scheme and a matching on-chain verifier exists.

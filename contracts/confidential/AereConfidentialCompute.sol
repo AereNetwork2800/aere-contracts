@@ -43,8 +43,8 @@ import "@openzeppelin/contracts/utils/cryptography/ECDSA.sol";
  *         the signed result to the exact circuit that was computed.
  *
  *         TEE PATH NOT BUILT. A hardware-attested (SEV-SNP / TDX / SGX) execution
- *         path was intentionally not built: the AERE server is a
- *         cloud guest with no usable trusted-execution attestation. The security
+ *         path was intentionally not built: the AERE server is a cloud guest
+ *         with no usable trusted-execution attestation. The security
  *         here is pure-software secret-sharing MPC, which needs no trusted
  *         hardware.
  */

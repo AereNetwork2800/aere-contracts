@@ -27,14 +27,25 @@ interface IWAERE {
  *
  *         Three buckets, all in basis points, owner-configurable within hard
  *         caps:
- *           burnBps      — direct burn at AereFeeBurnVault (default 3750 = 37.5%)
- *           sinkBps      — routed through AereSink (default 1500 = 15.0%)
- *           rebateBps    — back to validator (default 4750 = 47.5%, derived)
+ *           burnBps      = direct burn at AereFeeBurnVault (default 3750 = 37.5%)
+ *           sinkBps      = routed through AereSink (default 1500 = 15.0%)
+ *           rebateBps    = back to validator (default 4750 = 47.5%, derived)
  *
- *         The 3-way default lifts the protocol-level deflation rate from 37.5%
- *         to ~52.5% net (burn bucket plus most of the sink — see saere_architecture
- *         for AereSink's internal 15/40/45 split which makes 55% of sink output
- *         a burn).
+ *         All three are shares of the VALIDATOR COINBASE REWARD. None of them
+ *         is a share of transaction fees and none is a base-fee burn.
+ *
+ *         The 3-way default raises the protocol-directed share of a validator
+ *         reward from 37.5% to 52.5% (burn bucket plus the sink bucket). Of
+ *         that 52.5%, the portion actually destroyed is 45.75%, because
+ *         AereSink's immutable internal 15/40/45 split sends 45% of its input
+ *         to staker yield rather than to a burn. 45.75% is the honest number
+ *         for token destruction; 52.5% counts the whole sink slice as
+ *         protocol-directed. Both are CONDITIONAL RATES on a validator reward.
+ *
+ *         MEASURED: validator coinbase revenue on chain 2800 is currently ZERO,
+ *         so every rate above currently applies to zero. AereFeeBurnVault holds
+ *         approximately 0.137 AERE against a 2.8 billion fixed supply
+ *         (eth_getBalance at block 10,571,949). AERE is NOT deflationary today.
  *
  * @dev    Owner can adjust bps within these limits:
  *         - burnBps   ∈ [0, 5000]

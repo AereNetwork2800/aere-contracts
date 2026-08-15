@@ -21,6 +21,25 @@ import "./AereRollupSettlementV2.sol";
  *         the factory deploys (per-registration override allowed, 0 → default),
  *         mirroring DEFAULT_CHALLENGE_WINDOW.
  *
+ *         WHAT EVERY ROLLUP STAMPED BY THIS FACTORY STILL DOES NOT GET.
+ *         Added 2026-08-01, alongside the same warning restored in the template.
+ *         The settlement template this factory deploys carries NO FRAUD-PROOF
+ *         VERIFIER. Nothing in it checks whether a proposed state root is
+ *         correct. Its challenge game is Phase 1: a challenger posts a bond and
+ *         resolveChallenge is callable only by the sequencer, which is the party
+ *         whose own root is being challenged; a correct challenge can be defeated
+ *         by the accused, and the honest challenger then loses the bond. The
+ *         permissionless resolveChallengeExpired path only covers a sequencer
+ *         that ignores the challenge past the grace window. A rollup registered
+ *         here is therefore secured by its sequencer's honesty plus off-chain
+ *         cost, NOT by a proof, and must not be described as trust-minimised on
+ *         the strength of the challenge window. Phase 2 replaces sequencer-side
+ *         resolution with a real on-chain fraud-proof verifier.
+ *
+ *         That paragraph is comments only: Solidity comments emit no
+ *         instructions, so the executable runtime bytecode is unchanged and only
+ *         the embedded metadata hash moves.
+ *
  *         IMMUTABILITY at factory deploy: BOND_TOKEN, SINK, REGISTRATION_BOND,
  *         MIN_SINK_BPS, DEFAULT_CHALLENGE_WINDOW, DEFAULT_DEFENSE_GRACE,
  *         FOUNDATION. The factory cannot retroactively change a registered

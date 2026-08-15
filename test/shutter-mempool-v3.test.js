@@ -3,7 +3,7 @@
 // Audit-fix suite for AereShutterMempoolV3: reveal-timeout skip that restores
 // liveness. Follows the repo's V-reproduces / V-corrects pattern — every new
 // behaviour is shown STALLING on the live V2 design and RECOVERING on V3, using
-// the SAME real 3-of-5 threshold-BLS committee produced by scripts/shutter-crypto.js
+// the SAME real 3-of-5 threshold-BLS committee produced by test/helpers/shutter-crypto.js
 // (real ciphertexts, real shares, real Lagrange DK), all pairings verified
 // on-chain via the local prague EIP-2537 pairing precompile (0x0f), the same
 // precompile probed live on AERE chain 2800.
@@ -13,7 +13,7 @@ const { expect } = require("chai");
 const { ethers, network } = require("hardhat");
 const { anyValue } = require("@nomicfoundation/hardhat-chai-matchers/withArgs");
 const crypto = require("crypto");
-const C = require("../scripts/shutter-crypto");
+const C = require("./helpers/shutter-crypto");
 
 const T = 3, N = 5;
 const REVEAL_WINDOW = 3600; // seconds; short enough to fast-forward in tests

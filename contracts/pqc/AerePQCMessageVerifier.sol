@@ -40,7 +40,7 @@ interface IAerePQCMessageVerifier {
  *         HONEST SCOPE. Application-layer PQC signature verification. This does NOT change
  *         AERE consensus, which remains classical ECDSA QBFT (Foundation validators). What
  *         is new and live is the set of native precompiles this contract calls, activated
- *         on mainnet 2800 at block 9,189,161, each wrapping the audited Bouncy Castle NIST
+ *         on mainnet 2800 at block 9,189,161, each wrapping the Bouncy Castle NIST
  *         verifiers. This contract makes those precompiles USABLE for the bridging/oracle
  *         message-authentication pattern.
  *

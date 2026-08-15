@@ -3,7 +3,7 @@ pragma solidity ^0.8.19;
 
 /**
  * @title AereCardEscrow
- * @notice Pre-auth + capture rail for Bank28 (and future card programs) on AERE.
+ * @notice Pre-auth + capture rail for card programs on AERE.
  *         Settlement node calls preAuth() to lock user funds via EIP-2612 permit
  *         (~3s, 1 block on AERE QBFT). When the card auth resolves, the node
  *         calls capture() with the final amount, which transfers to the
@@ -40,7 +40,7 @@ contract AereCardEscrow {
         address asset;
         uint128 amount;       // amount on hold (residual after partial captures)
         uint64  expiresAt;
-        uint64  programId;    // 1 = Bank28, future programs allocated by owner
+        uint64  programId;    // program ids allocated by owner
         Status  status;
     }
 
@@ -49,7 +49,7 @@ contract AereCardEscrow {
     // ── Programs ───────────────────────────────────────────────────
     struct Program {
         address settlementNode;     // authorized to call preAuth/capture for this program
-        address feeRecipient;       // program's own fee bucket (Bank28 treasury)
+        address feeRecipient;       // program's own fee bucket
         uint16  programFeeBps;      // program-charged bps on capture (max 1000)
         bool    active;
     }

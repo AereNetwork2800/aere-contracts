@@ -52,6 +52,38 @@ import "@openzeppelin/contracts/token/ERC20/IERC20.sol";
  *         Everything else (immutability model, revenue split maths, governance-
  *         lite sequencer/owner rotation) is behaviourally identical to V1.
  *
+ *         ───────────────── WHAT THIS CONTRACT STILL DOES NOT DO ─────────────────
+ *         RESTORED 2026-08-01. V1 carried this warning twice, in its header and
+ *         above resolveChallenge, and V2 shipped without it. Removing an honest
+ *         warning while fixing bugs is a regression in its own right, so it is
+ *         put back, and stated more plainly than V1 stated it:
+ *
+ *           THERE IS NO FRAUD-PROOF VERIFIER HERE. Nothing in this contract
+ *           checks whether a proposed state root is correct. The challenge game
+ *           is Phase 1: a challenger posts a bond, and the outcome is decided by
+ *           `resolveChallenge`, which is callable ONLY by the sequencer — that
+ *           is, by the party whose own root is being challenged. A challenger
+ *           who is right can still be ruled against by the accused, and in that
+ *           case (accepted=false) the challenger's bond is SLASHED. The
+ *           `resolveChallengeExpired` path only lets a challenge that the
+ *           sequencer simply ignored past the grace period reject the root.
+ *
+ *           So the security of a rollup settled through this contract rests on
+ *           the sequencer's honesty plus the reputational and off-chain cost of
+ *           misbehaving. It does NOT rest on a proof. Do not describe a rollup
+ *           deployed by AereRaaSFactoryV2 as trust-minimised on the strength of
+ *           this challenge window.
+ *
+ *           Phase 2 replaces sequencer-side resolution with a real on-chain
+ *           fraud-proof verifier. Until that ships, the sentence above is the
+ *           accurate description of this contract.
+ *
+ *         NOTE ON BYTECODE IDENTITY: this restoration adds comments only. Solidity
+ *         comments emit no instructions, so the executable runtime bytecode is
+ *         unchanged; the embedded metadata hash does move, so a fresh compile of
+ *         this file is expected to be an executable-identical, metadata-differing
+ *         ("partial") match against templates deployed before 2026-08-01.
+ *
  *         IMMUTABILITY at deploy: rollupId, sink, debtToken, challengeWindow,
  *         DEFENSE_GRACE, sinkBps/rollupBps/sequencerBps (sum 10_000),
  *         minChallengeBond.
@@ -258,6 +290,14 @@ contract AereRollupSettlementV2 is ReentrancyGuard {
     ///         accepted=false → sequencer defends a valid root: challenge
     ///                          defeated, root survives, challenger's bond
     ///                          SLASHED to the AereSink (grief is now costly).
+    ///
+    ///         HONEST LIMIT, restored 2026-08-01 (V1 stated this, V2 had dropped it):
+    ///         this function verifies NOTHING about the state root. The judge of a
+    ///         challenge is `sequencer`, which is the party being challenged. A
+    ///         correct challenge can be defeated by the accused, and the honest
+    ///         challenger then loses the bond. Phase 2 replaces this with an
+    ///         on-chain fraud-proof verifier; until then the challenge window is a
+    ///         bonded dispute with a self-interested arbiter, not a proof.
     function resolveChallenge(uint256 epoch, bool accepted) external nonReentrant {
         if (msg.sender != sequencer) revert NotSequencer();
         StateRoot storage s = roots[epoch];

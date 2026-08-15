@@ -5,7 +5,7 @@ pragma solidity 0.8.23;
  * @title AereThresholdRegistry, an on-chain registry of t-of-n MPC/TSS signing
  *        committees for threshold ECDSA custody (AERE chain 2800)
  *
- * @notice The on-chain anchor a non-custodial custody committee (e.g. a Bank28 vault)
+ * @notice The on-chain anchor a non-custodial custody committee (e.g. a partner custody vault)
  *         uses to PUBLISH the composition of a t-of-n threshold-ECDSA signing group and
  *         to let any relying party VERIFY that a submitted signature was produced under
  *         that group's key. A committee is `{ members[], threshold t, groupPubKey }`.

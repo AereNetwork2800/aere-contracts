@@ -12,7 +12,7 @@ import "@openzeppelin/contracts/token/ERC721/ERC721.sol";
  *
  *           - Developer calls register(contractAddr, payoutAddr) and receives an
  *             ERC-721 NFT representing the right to collect fees from contractAddr.
- *           - An off-chain distributor (running off chain) parses recent blocks,
+ *           - An off-chain distributor (Foundation-operated) parses recent blocks,
  *             attributes gas per top-level contract, and calls distribute() with
  *             per-tokenId amounts.
  *           - NFT owner calls claim(tokenId) to withdraw accumulated AERE.
@@ -22,11 +22,18 @@ import "@openzeppelin/contracts/token/ERC721/ERC721.sol";
  *         Plus: a fixed `treasuryBps` slice that always flows to AERE Foundation
  *         (separate from per-contract dev-share). Default 500 = 5%.
  *
- *   Fee distribution per gas fee paid (set by Foundation governance):
- *     burnBps (Tier 1.8): 3750 = 37.5% (permanent burn)
+ *   Intended allocation of VALIDATOR COINBASE REVENUE attributable to a
+ *   registered contract's gas usage (set by Foundation governance). These are
+ *   shares of the validator's coinbase reward, NOT a base-fee burn and NOT a
+ *   protocol-level cut of transaction fees:
+ *     burnBps (Tier 1.8): 3750 = 37.5% (permanent burn, capped at 5000)
  *     treasuryBps (this tier): 500 = 5% (always to Foundation)
  *     devShareBps (this tier): 2000 = 20% (to registered NFT owner, else to validator)
  *     validatorBps (residual): 3750 = 37.5% (to block validator)
+ *
+ *   MEASURED: validator coinbase revenue on chain 2800 is currently zero, so
+ *   these shares currently distribute nothing and no fee stream has accrued.
+ *   The percentages are conditional rates on future revenue.
  *
  *   Foundation registers its own foundational contracts (AereSwapRouter,
  *   AereSettlement, AereMessenger, AereNFTMarketplace, etc.) so their dev-share

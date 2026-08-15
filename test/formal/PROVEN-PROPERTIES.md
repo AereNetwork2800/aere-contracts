@@ -1,4 +1,4 @@
-# Formally analysed properties — AERE PQC contracts
+# Formally analysed properties, AERE PQC contracts
 
 Symbolic execution with **halmos 0.3.3** (Z3 4.12.6) over **Solidity 0.8.23** builds
 of the **LIVE** contracts:
@@ -86,20 +86,20 @@ vacuously passing.
 |---|----------|------|--------|
 | R1 | **Fail-closed**: a **REVOKED** or **UNKNOWN** algorithm id can **never** pass `verify()`, for any pubkey/message/signature and regardless of what the routed verifier would return. | `check_revokedOrUnknownNeverVerifies` | **PASS** |
 | R2 | Status transitions are **owner-only**: a non-owner `setStatus` (and `setSuccessor`) call cannot change registry state. | `check_setStatusIsOwnerOnly`, `check_setSuccessorIsOwnerOnly` | **PASS** |
-| R3 | `resolveActive` **terminates** on any symbolic start id (returns an ACTIVE row or reverts), never diverging — including on a deliberately-seeded successor **cycle**. | `check_resolveActiveTerminatesAndReturnsActive` | **PASS** |
+| R3 | `resolveActive` **terminates** on any symbolic start id (returns an ACTIVE row or reverts), never diverging, including on a deliberately-seeded successor **cycle**. | `check_resolveActiveTerminatesAndReturnsActive` | **PASS** |
 
 ---
 
 ## Assumptions (these bound the strength of every "PASS" above)
 
 1. **Precompile as an uninterpreted oracle (central).** halmos cannot execute AERE's
-   native PQC precompiles (`0x0AE1..0x0AE4`) — they are Bouncy-Castle native code on
+   native PQC precompiles (`0x0AE1..0x0AE4`), they are Bouncy-Castle native code on
    the Besu fork, not EVM bytecode. The tests **etch a 1-slot EVM stub** at the scheme's
    precompile address and drive its 32-byte return word with a **symbolic** value, so
    halmos explores both the "precompile says valid" and "precompile says invalid"
    branches on every call. This is *strictly more adversarial* than a faithful
    precompile: the safety properties are shown to hold no matter what the precompile
-   returns. It proves **nothing** about Falcon/ML-DSA/SLH-DSA cryptographic soundness —
+   returns. It proves **nothing** about Falcon/ML-DSA/SLH-DSA cryptographic soundness,
    that is covered elsewhere (NIST KAT vectors + live `eth_call` checks), not here.
 
 2. **keccak injectivity.** halmos models `keccak256` as an injective, collision-free
@@ -108,7 +108,7 @@ vacuously passing.
 
 3. **Bounded symbolic `bytes` lengths.** Dynamic `bytes` parameters are explored only
    at the lengths passed via `--default-bytes-lengths`:
-   - Suite 1 used `0,32,65,897,1312,1793` — this **covers the exact valid pubkey
+   - Suite 1 used `0,32,65,897,1312,1793`, this **covers the exact valid pubkey
      lengths of all four schemes** (897 Falcon-512, 1793 Falcon-1024, 1312 ML-DSA-44,
      32 SLH-DSA-128s) plus invalid lengths, so P4's accept/reject boundary is genuinely
      exercised, not vacuous. Falcon signatures reach the verifier at length 65.
@@ -136,7 +136,7 @@ vacuously passing.
 
 ## What is NOT claimed
 
-- Not "formally verified" as a blanket statement — only P1–P4, R1–R3 within the bounds above.
+- Not "formally verified" as a blanket statement, only P1–P4, R1–R3 within the bounds above.
 - No claim about the PQC precompiles' cryptographic correctness (oracle assumption).
 - No claim about consensus: AERE consensus remains classical ECDSA QBFT; these are
   application-layer contract properties only.
@@ -144,15 +144,15 @@ vacuously passing.
 
 ---
 
-# z3 SMT DESIGN MODELS (formal-consensus/*.py) — inductive accounting proofs
+# z3 SMT DESIGN MODELS (formal-consensus/*.py), inductive accounting proofs
 
 A second, complementary formal layer sits in `formal-consensus/`. These are **z3
-SMT design models** in the style of `formal-consensus/spokepool_smt.py` (the model
+SMT design models** in the style of `aere-research/formal-consensus/spokepool_smt.py` (the model
 that found the real SpokePool bond-accounting bug). Each models a contract's
 money/authorization logic as an **inductive transition system** over unbounded
 integers (the same abstraction solc's SMTChecker uses by default), proving the key
-safety invariant is **inductive** — base case holds, and every operation preserves
-it — and includes **negative controls** that reproduce the corresponding real bug
+safety invariant is **inductive**, base case holds, and every operation preserves
+it, and includes **negative controls** that reproduce the corresponding real bug
 when a guard is removed (so the proofs are demonstrably non-vacuous).
 
 **Scope:** these check the **DESIGN math** (the accounting/authorization
@@ -166,7 +166,7 @@ halmos bytecode-level suites above; they do not replace them.
 python formal-consensus/settlementhub_smt.py       # exit 0 on all-proved
 python formal-consensus/lending_liquidation_smt.py
 python formal-consensus/agentdid_session_smt.py
-python formal-consensus/spokepool_smt.py            # the original reference model
+python aere-research/formal-consensus/spokepool_smt.py            # the original reference model
 # --- the four LIVE (deployed 2026-07-12) PQC contracts ---
 python formal-consensus/pqckeyregistry_smt.py       # AerePQCKeyRegistry 0x1eCa..3691
 python formal-consensus/hybridauthorizer_smt.py     # AereHybridAuthorizer 0x168F..82E0
@@ -182,7 +182,7 @@ violation is `sat`), so every PROVED is demonstrably non-vacuous. `forge`/`halmo
 are not installed in this environment; these z3 DESIGN models are the runnable proof
 here and complement (do not replace) the halmos BYTECODE suites above.
 
-### AerePQCKeyRegistry (`0x1eCa3c5ADcBD0b22636D8672b00faC6D89363691`) — `pqckeyregistry_smt.py`
+### AerePQCKeyRegistry (`0x1eCa3c5ADcBD0b22636D8672b00faC6D89363691`), `pqckeyregistry_smt.py`
 
 | # | Property | Result |
 |---|----------|--------|
@@ -192,9 +192,9 @@ here and complement (do not replace) the halmos BYTECODE suites above.
 | K4 | **Rotation preserves the owner binding** (`successor.owner == predecessor.owner`); old leaves ACTIVE | **PROVED** |
 | NC1–4 | owner-less challenge (cross-identity replay), nonce-less challenge (same-identity replay), missing-REVOKED gate, arbitrary-owner rotate | **CEX** (all fire) |
 
-Assumptions: **A1 signature-soundness** (precompile accepts only a genuine signature over the exact message — out of scope, NIST-KAT/eth_call elsewhere); **A2 keccak injectivity**; design model, not bytecode.
+Assumptions: **A1 signature-soundness** (precompile accepts only a genuine signature over the exact message, out of scope, NIST-KAT/eth_call elsewhere); **A2 keccak injectivity**; design model, not bytecode.
 
-### AereHybridAuthorizer (`0x168F2A6a3071e7654CF1784a6f5d7BC8e1a582E0`) — `hybridauthorizer_smt.py`
+### AereHybridAuthorizer (`0x168F2A6a3071e7654CF1784a6f5d7BC8e1a582E0`), `hybridauthorizer_smt.py`
 
 | # | Property | Result |
 |---|----------|--------|
@@ -207,7 +207,7 @@ Assumptions: **A1 signature-soundness** (precompile accepts only a genuine signa
 
 Assumptions: **A1** registry `verify` is itself fail-closed (halmos R1 / `cryptoregistry_smt.py`); **A2** loop bound is the source's structural bound; design model.
 
-### AereAgentDID (`0xce641d7d7C10553D82b06B7C21d423550e7522C5`) — `agentdid_lifecycle_smt.py`
+### AereAgentDID (`0xce641d7d7C10553D82b06B7C21d423550e7522C5`), `agentdid_lifecycle_smt.py`
 
 Complements `agentdid_session_smt.py` (spend cap C1, gating C2, anti-replay C3, expiry C4).
 
@@ -220,9 +220,9 @@ Complements `agentdid_session_smt.py` (spend cap C1, gating C2, anti-replay C3, 
 | D3 | Containment envelope: a successful action stays within cap AND within expiry | **PROVED** |
 | NC1–3 | cached root-active flag, missing controller gate, missing signature gate | **CEX** (all fire) |
 
-Assumptions: **A1 ecrecover-soundness**; **A2** the liveness check reads the LIVE registry status (no stale cache — this is the fact D1 exploits); design model.
+Assumptions: **A1 ecrecover-soundness**; **A2** the liveness check reads the LIVE registry status (no stale cache, this is the fact D1 exploits); design model.
 
-### AereCryptoRegistry (`0xaE6fC596bb3eCcbf5c5D02D67B0Ef065b3Afbaa5`) — `cryptoregistry_smt.py`
+### AereCryptoRegistry (`0xaE6fC596bb3eCcbf5c5D02D67B0Ef065b3Afbaa5`), `cryptoregistry_smt.py`
 
 Design-level **re-confirmation** of the halmos R1/R3 suite (the bytecode proof in
 `AereCryptoRegistry.symbolic.t.sol` remains authoritative).
@@ -240,13 +240,13 @@ the modelled guards**; every negative control fires (guards are load-bearing). *
 real counterexample to a should-hold invariant was found.** One benign, non-exploitable
 observation: `AereAgentDID.authorize`'s overflow guard `s.spent + amount < s.spent` is
 **dead code** under Solidity-0.8 checked arithmetic (the addition reverts before the
-comparison can be true) — it fails **safe** (revert = no state change), so it is a
+comparison can be true), it fails **safe** (revert = no state change), so it is a
 redundancy, **not a defect**. Consensus is unaffected: AERE remains classical ECDSA
 QBFT; these are application-layer contract properties only. "Proven" means only the
-specific properties + bounds + assumptions listed — **not** "formally verified" as a
+specific properties + bounds + assumptions listed, **not** "formally verified" as a
 blanket claim.
 
-## AereSettlementHubV2 — `settlementhub_smt.py`
+## AereSettlementHubV2, `settlementhub_smt.py`
 
 Contract: `contracts/settlement/AereSettlementHubV2.sol`. Invariant
 **`INV := balanceOf(hub) ≥ committedLiabilities[asset]`** (solvency / no-theft: a
@@ -265,10 +265,10 @@ permissionless `sweepResidual` can only ever move un-owed surplus, and
 | NC1 | V1 unbounded sweep (bound = balance, ignores committed) **steals owed funds** | **CEX** (sat) |
 | NC2 | buggy deposit committing the **full** amount (not amountAfterFee) **over-commits** | **CEX** (sat) |
 
-## AereLendingMarket.liquidate — `lending_liquidation_smt.py`
+## AereLendingMarket.liquidate, `lending_liquidation_smt.py`
 
 Contract: `contracts/lending/AereLendingMarket.sol` (the `liquidate` seize/clamp
-math, modelled at 18/18 decimals — see assumption A1 in the file).
+math, modelled at 18/18 decimals, see assumption A1 in the file).
 
 | # | Property | Result |
 |---|----------|--------|
@@ -276,12 +276,12 @@ math, modelled at 18/18 decimals — see assumption A1 in the file).
 | L2 | insolvent-clamp branch: `value(pay) ≤ value(collateral seized)` (liquidator never overpays) | **PROVED** |
 | L3 | non-clamp branch: `value(received) ≤ valueToSeize` (no over-seize of VALUE) | **PROVED** |
 | L4 | `repaidScaled` (clamped to `debtOf`) `≤ debtOf` (debt bookkeeping no-underflow) | **PROVED** |
-| — | `scaleDown` floor-division monotonicity (supports A1) | **PROVED** |
-| L3-note | reverse direction `value(received) ≥ value(paid)` fails by ≤ wei-dust that rounds **toward the protocol** (the SAFE direction) — expected DeFi rounding, **NOT a bug** | demonstrated (sat, dust = 1 wei) |
+|, | `scaleDown` floor-division monotonicity (supports A1) | **PROVED** |
+| L3-note | reverse direction `value(received) ≥ value(paid)` fails by ≤ wei-dust that rounds **toward the protocol** (the SAFE direction), expected DeFi rounding, **NOT a bug** | demonstrated (sat, dust = 1 wei) |
 | NC1 | **without** the clamp, `seize` can exceed collateral → theft of pooled collateral | **CEX** (sat) |
 | NC2 | buggy clamp that **inflates** the reduced pay (`×(10000+bonus)/10000`) makes the liquidator **overpay** | **CEX** (sat) |
 
-## AereAgentDID — `agentdid_session_smt.py`
+## AereAgentDID, `agentdid_session_smt.py`
 
 Contract: `contracts/pqc/AereAgentDID.sol` (session `authorize` / gating /
 anti-replay). Invariant **`spent ≤ spendCap`** plus the containment gates.
@@ -304,7 +304,7 @@ anti-replay). Invariant **`spent ≤ spendCap`** plus the containment gates.
   compiled bytecode (that is the halmos layer's job).
 - **Standard ERC20** for the settlement hub (`transferFrom`/`transfer` move exactly
   `amount`). **Fee-on-transfer / rebasing tokens are OUT OF SCOPE** and would break
-  the solvency invariant of any escrow — excluded by the asset-listing policy.
+  the solvency invariant of any escrow, excluded by the asset-listing policy.
 - **Trusted `AereSink`** (pulls at most the approved amount; `flush` either succeeds
   or reverts).
 - **Lending decimals normalised to 18/18** for tractability; the `_scaleUp`/
@@ -322,7 +322,7 @@ No real counterexample was found in any of the three contracts: every stated
 safety invariant is **inductive under the modelled guards**, and all negative
 controls fire as expected (confirming the guards are load-bearing). The only `sat`
 result on a "should-hold" phrasing was the AereLendingMarket **L3-note**, which is
-a **1-wei rounding-dust** discrepancy in the protocol-favouring (safe) direction —
+a **1-wei rounding-dust** discrepancy in the protocol-favouring (safe) direction,
 documented above as expected DeFi rounding, **not a defect**. Consensus is
 unaffected: AERE remains classical ECDSA QBFT; these are application-layer
 contract properties only.

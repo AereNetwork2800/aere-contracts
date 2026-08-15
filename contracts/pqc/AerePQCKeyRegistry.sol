@@ -24,7 +24,7 @@ pragma solidity 0.8.23;
  *         consensus: blocks are still produced and signed by Besu QBFT validators with
  *         classical ECDSA (secp256k1). What is new and live is the set of native
  *         precompiles this contract calls (mainnet 2800, activation block 9,189,161),
- *         each wrapping the audited Bouncy Castle NIST verifiers. No funds are ever held.
+ *         each wrapping the Bouncy Castle NIST verifiers. No funds are ever held.
  *
  * @dev    The precompile wire format is IDENTICAL to AerePQCAttestation (proven against
  *         the live mainnet precompiles via eth_call). See that contract's NatSpec and

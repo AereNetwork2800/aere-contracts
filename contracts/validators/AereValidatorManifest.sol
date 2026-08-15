@@ -13,7 +13,7 @@ pragma solidity 0.8.23;
  *         For each validator a node operator registers:
  *           - validatorAddress      QBFT signer (the address Besu uses to sign blocks)
  *           - operatorLabel         human-readable name (e.g. "P2P Validator", "Figment")
- *           - operatorRegion        e.g. "EU-Central / DE / example-dc-1"
+ *           - operatorRegion        e.g. "EU-Central / DE"
  *           - binaryDigest          SHA256 of the Besu image they're running
  *           - manifestUri           where the binary digest's signed manifest lives
  *                                   (typically the published .well-known/besu-image-digest)

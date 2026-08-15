@@ -38,9 +38,12 @@ import "@openzeppelin/contracts/utils/cryptography/MerkleProof.sol";
  *           - native AERE:          fixed 2.8B from genesis minus burned
  *                                   balance at 0x...dEaD.
  *
- *         The Foundation off-chain ingester (Python cron on Hostinger VPS,
- *         Ledger-signed) collects these reserve numbers, builds the Merkle
- *         tree, and posts the root via proposeSnapshot.
+ *         The Foundation off-chain ingester (Python cron on Hostinger VPS)
+ *         collects these reserve numbers, builds the Merkle tree, and posts
+ *         the root via proposeSnapshot, signed by the Foundation owner
+ *         account 0x0243A4f4 (measured on chain 2800: a single-key EOA
+ *         today, not a multisig). Hardware-wallet storage of that key is
+ *         NOT asserted here; the chain cannot attest to it.
  *
  *         IMMUTABILITY:
  *           - CHALLENGE_WINDOW constant.

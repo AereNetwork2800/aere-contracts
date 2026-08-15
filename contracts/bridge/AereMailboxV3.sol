@@ -17,7 +17,7 @@ import "@openzeppelin/contracts/security/ReentrancyGuard.sol";
  *     2. The deployed AereIGP (0x61B48615F490A23945988c92835eF35fdD86E837) has
  *        zero destination gas configs (gasOverhead=0, gasPriceQuoteAere=0 for
  *        every domain), so even its own quoteGasPayment(uint32) returns 0.
- *     3. Both are owned by the Foundation multisig, so neither could be
+ *     3. Both are owned by the Foundation account (a single-key EOA today, not a multisig), so neither could be
  *        reconfigured by the deployer anyway.
  *
  *   WHAT THIS IS:

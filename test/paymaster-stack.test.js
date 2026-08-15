@@ -7,6 +7,13 @@
 //   - AereStakeQuotaPaymaster              (stake AERE -> daily free-tx quota)
 //   - AereAppPaymaster / Factory           (per-dApp paymaster)
 //
+// STATUS OF THE `FINDING(...)` TESTS BELOW: see ../KNOWN-ISSUES.md. Both findings
+// affect V1 paymasters that are deployed but DEPRECATED and superseded by V2, and
+// both hold zero native balance as measured at head block 10,572,989. Read that
+// file before quoting a finding from this one. Note also that where a test group
+// below says "LIVE wiring", it means against real contract implementations rather
+// than mocks, on a local hardhat network. It does NOT mean against mainnet 2800.
+//
 // Tests run LOCAL (hardhat network) against the ACTUAL source (which matches the
 // deployed bytecode per the source-verification manifest). No source is modified
 // to make a test pass; failing tests that reflect real contract bugs are KEPT and

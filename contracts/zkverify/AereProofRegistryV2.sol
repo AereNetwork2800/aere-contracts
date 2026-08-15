@@ -18,7 +18,7 @@ import {Ownable} from "@openzeppelin/contracts/access/Ownable.sol";
 ///             register their own program with a human-readable name + URL. The Foundation
 ///             can disable malicious programs but cannot disable legitimate ones.
 ///           - Proof submission emits ProofVerified with the program key indexed, so
-///             off-chain consumers (Bank28 KYC, dApp loyalty, exchange withdrawal proofs)
+///             off-chain consumers (partner KYC, dApp loyalty, exchange withdrawal proofs)
 ///             can subscribe to events filtered by their program of interest.
 ///
 ///         The verifyXOnly view functions provide free verification without recording,

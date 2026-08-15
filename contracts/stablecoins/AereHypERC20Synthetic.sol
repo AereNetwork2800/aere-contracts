@@ -35,7 +35,8 @@ interface IUSDCeMintable {
  *           releases the locked USDC.
  *
  *         Trusted-router enrollment:
- *           Owner (Foundation 2-of-3) registers exactly ONE router per remote
+ *           Owner (the Foundation account, a single-key EOA today, not a
+ *           multisig) registers exactly ONE router per remote
  *           domain. The address is bytes32-padded as required by Hyperlane.
  *           Handle() rejects any sender not in the enrolment.
  *

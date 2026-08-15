@@ -14,7 +14,7 @@ pragma solidity 0.8.23;
  *         does NOT change AERE consensus: blocks are still produced and signed by
  *         Besu QBFT validators with ECDSA (secp256k1). What is new and live is the
  *         set of native precompiles this contract calls, activated on mainnet 2800
- *         at block 9,189,161. Each precompile wraps the audited Bouncy Castle NIST
+ *         at block 9,189,161. Each precompile wraps the Bouncy Castle NIST
  *         verifiers. This contract makes those precompiles USABLE end to end: it
  *         is the difference between "PQC verification is callable" and
  *         "quantum-durable attestations are recorded on-chain".

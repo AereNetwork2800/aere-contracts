@@ -14,7 +14,7 @@ import "./interfaces/ISeason1.sol";
  *  A quest is keyed by a bytes32 questId (e.g. keccak256("create-passkey")).
  *
  *  This contract holds NO funds and issues NO credits. It is pure config that
- *  the attestor and referral registry consult. Owner = Foundation multisig.
+ *  the attestor and referral registry consult. Owner = Foundation account (single-key EOA today, not a multisig).
  */
 contract AereQuestRegistry is Ownable, IAereQuestRegistry {
 

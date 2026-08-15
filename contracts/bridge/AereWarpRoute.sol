@@ -29,7 +29,7 @@ interface IERC20 {
  *   This contract pattern mirrors Hyperlane Warp Route exactly, so apps built
  *   against Hyperlane's tooling work on AERE with only the contract address change.
  *
- *   For Bank28: USDC.aere, USDT.aere, WETH.aere, cbBTC.aere are all separate
+ *   For a card program: USDC.aere, USDT.aere, WETH.aere, cbBTC.aere are all separate
  *   AereWarpRoute deployments in collateral mode (on the origin chain) and
  *   synthetic mode (on AERE) — totalling 8 deployments for 4 assets across
  *   2 chain pairs.

@@ -16,7 +16,10 @@ import "@openzeppelin/contracts/utils/cryptography/MerkleProof.sol";
  *         An off-chain ingester running on a Hostinger VPS (#2) reads the
  *         official list nightly, extracts crypto addresses where present,
  *         builds the Merkle tree, and publishes the root via the
- *         Foundation 2-of-3 multisig (Ledger-signed).
+ *         Foundation owner account 0x0243A4f4 (measured on chain 2800: an
+ *         externally owned account today, not a multisig contract).
+ *         Hardware-wallet storage of that key is NOT asserted here;
+ *         the chain cannot attest to it.
  *
  *         Designed as a PUBLIC GOOD. Anyone — institutional integrator,
  *         dApp, EOA — calls `isSanctioned(...)` to gate or screen a

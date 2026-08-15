@@ -10,10 +10,10 @@ import "./paymaster/PaymasterBase.sol";
  *         for UserOps calling contracts on the dApp's whitelist, and (optionally)
  *         only for senders on the dApp's allowlist.
  *
- *   Use case: Bank28 deploys their own AereAppPaymaster, funds it with X AERE
- *   per month from their CAC budget, whitelists Bank28's contracts as sponsorship
- *   targets, and optionally allowlists the senders they've authenticated through
- *   the Bank28 app. Foundation contributes zero.
+ *   Use case: a consumer wallet application deploys its own AereAppPaymaster,
+ *   funds it from its own treasury, whitelists its contracts as sponsorship
+ *   targets, and optionally allowlists the senders it has authenticated in its
+ *   app. Foundation contributes zero.
  *
  *   Same pattern works for any dApp: NFT marketplaces, games, DeFi apps.
  */

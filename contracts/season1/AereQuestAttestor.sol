@@ -29,7 +29,7 @@ import "./interfaces/ISeason1.sol";
  *       signature, not msg.sender, authorizes the credit.
  *
  *   This contract must be added as an authorized attestor on the ledger by the
- *   Foundation post-deploy. Owner = Foundation multisig.
+ *   Foundation post-deploy. Owner = Foundation account (single-key EOA today, not a multisig).
  */
 contract AereQuestAttestor is Ownable, ReentrancyGuard, EIP712, IAereQuestAttestor {
     using ECDSA for bytes32;

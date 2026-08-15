@@ -25,7 +25,7 @@ pragma solidity 0.8.23;
  *         can set an epoch available is `attest`, which strictly requires >= M
  *         distinct registered-member signatures. The `admin` role can only manage
  *         committee membership / threshold (registrar duties, intended to be the
- *         Foundation multisig in production) and can be permanently frozen; it can
+ *         Foundation account in production; a single-key EOA today, not yet a multisig) and can be permanently frozen; it can
  *         never mark data available without member signatures.
  */
 contract AereDACommittee {

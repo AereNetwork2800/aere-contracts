@@ -33,7 +33,7 @@ import "./interfaces/ISeason1.sol";
  *
  *   This contract is authorized as an attestor on the ledger by the Foundation
  *   and credits referrers directly via LEDGER.credit(...). It holds no funds.
- *   Owner = Foundation multisig.
+ *   Owner = Foundation account (single-key EOA today, not a multisig).
  *
  *   DISCLAIMER: AP is not a token, has no guaranteed value, and confers no
  *   right to returns. Rewards depend on the network growing and are not

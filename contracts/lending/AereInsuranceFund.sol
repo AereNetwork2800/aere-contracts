@@ -33,7 +33,7 @@ interface IAereLendingMarketForFund {
  *         FOUNDATION CANNOT DIRECT-WITHDRAW. The only way tokens leave this
  *         contract is `coverBadDebt` paying down debt on a REGISTERED market.
  *         However, market registration IS a Foundation-trust operation: a
- *         compromised Foundation multisig could register a malicious
+ *         compromised Foundation owner account (an externally owned account today, not a multisig contract) could register a malicious
  *         "market" whose `repayOnBehalfOf` impl drains the approved
  *         tokens. We mitigate this with a 7-day REGISTRATION_DELAY between
  *         `proposeMarket` and `registerMarket` — long enough for community
@@ -53,7 +53,7 @@ interface IAereLendingMarketForFund {
  *           - AereSink optional 5% slice (Foundation can route a portion
  *             of buyback-and-burn to this fund instead, via a separate
  *             route — out of scope for this contract)
- *           - Protocol revenue dedications (Bank28 fees, etc.)
+ *           - Protocol revenue dedications (partner application fees, etc.)
  */
 contract AereInsuranceFund is ReentrancyGuard {
 

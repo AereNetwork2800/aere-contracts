@@ -245,11 +245,23 @@ contract AereSpokePool is Ownable, ReentrancyGuard, IOriginSettler {
 
     /// @notice Foundation slashes a solver's bond on validated fraud.
     ///         Phase-1: Foundation arbitration; Phase-2: UMA settlement.
+    /// @dev    OWNER-DIRECTED DESTINATION, NOT A PROTOCOL INVARIANT.
+    ///         The slashed amount is transferred to `toRecipient` verbatim.
+    ///         AereSink is only the DEFAULT, applied when `toRecipient` is
+    ///         address(0). The owner may direct any slash to any address,
+    ///         including its own. This function therefore does NOT guarantee
+    ///         that a slashed bond is ever sunk or burned. Integrators must
+    ///         treat the destination as an owner privilege and read the actual
+    ///         `dest` from the transaction, not from this comment.
+    /// @param  solver      solver whose bond is reduced.
+    /// @param  amount      amount of WAERE removed from that bond.
+    /// @param  toRecipient destination of the slashed amount; address(0) selects SINK.
     function slashSolverBond(address solver, uint256 amount, address toRecipient) external onlyOwner nonReentrant {
         if (solverBond[solver] < amount) revert InsufficientBond();
         solverBond[solver] -= amount;
         totalBond[WAERE_ADDR] -= amount; // BOND-ACCOUNTING FIX: keep the sweep reserve in lockstep
-        // Slash → routes to AereSink so the burn flywheel benefits.
+        // Destination is chosen by the owner. SINK is only the address(0) default,
+        // so nothing here forces the slashed bond towards the sink.
         address dest = toRecipient == address(0) ? SINK : toRecipient;
         bool ok = IERC20(WAERE_ADDR).transfer(dest, amount);
         if (!ok) revert TransferFailed();

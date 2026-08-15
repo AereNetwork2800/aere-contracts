@@ -6,36 +6,147 @@
 # The canonical host is our own Gitea instance at git.aere.network. Gitea Actions
 # scans BOTH `.gitea/workflows/` and `.github/workflows/`, and prefers `.gitea/`
 # only when both exist. GitHub Actions scans `.github/workflows/` only.
-# Putting the single source of truth at `.github/workflows/ci.yml` therefore
-# means the same unmodified file runs on both hosts. That is the point: a
-# stranger who mirrors this repo to GitHub gets the same pipeline with zero
-# edits, and can compare their run against ours.
+#
+# THIS FILE IS THE GITHUB-MIRROR HALF OF A TWO-FILE PAIR. Its twin is
+# `.gitea/workflows/ci.yml`, which is what git.aere.network actually runs.
+#
+# CORRECTION, 2026-07-20. An earlier revision of this file was a SINGLE file
+# meant to serve both hosts, and justified pinning `actions/upload-artifact` at
+# v3 with the note "On GitHub, v3 still runs." THAT NOTE WAS WRONG. GitHub
+# retired the v3 artifact backend on 2025-01-30 and `upload-artifact@v3` now
+# hard-fails on GitHub-hosted runners. So the single-file design did not deliver
+# the portability it claimed; it delivered a pipeline that fails on GitHub for a
+# reason that has nothing to do with our code. A CI that goes red for a tooling
+# reason is worse than one that goes red for a real reason, because it teaches
+# people to ignore the colour. Splitting the file is the fix.
+#
+# The two files are identical except for the `upload-artifact` major version and
+# their header notes. Drift is checkable in one command:
+#
+#   diff <(grep -v '^\s*#' .gitea/workflows/ci.yml | grep -v '^$') \
+#        <(grep -v '^\s*#' .github/workflows/ci.yml | grep -v '^$')
+#
+# Note `^\s*#` and not `^#`: indented comments must be stripped too, or the diff
+# drowns in commentary and stops being a usable check.
+#
+# MEASURED 2026-07-20: exactly THREE differences, all the `upload-artifact@v3` /
+# `@v4` line. `runs-on:` is currently identical in both files (`ubuntu-22.04`).
+# Anything else in that diff means one host is no longer running what we say.
 #
 # Portability notes for anyone porting this elsewhere:
 #   * `actions/checkout@v4`, `actions/setup-node@v4` and
-#     `actions/upload-artifact@v3` all resolve on Gitea Actions, which proxies
-#     to github.com for action resolution by default.
-#   * upload-artifact is pinned at v3, not v4. Gitea's artifact backend
-#     implements the v3 upload protocol; v4 changed it and fails on Gitea at the
-#     time of writing. On GitHub, v3 still runs. If you are GitHub-only, v4 is
-#     fine.
-#   * Gitea runners need a label matching `runs-on`. Ours registers
-#     `ubuntu-22.04`. If your runner registers only `ubuntu-latest`, change the
-#     three `runs-on:` lines.
+#     `actions/upload-artifact@v4` all resolve on GitHub. Gitea Actions proxies
+#     to github.com for action resolution by default, but its artifact backend
+#     implements the v3 protocol, which is why the `.gitea/` twin pins v3.
+#   * Runners need a label matching `runs-on`. If your runner registers only
+#     `ubuntu-latest`, change the four `runs-on:` lines.
 #
 # ─────────────────────────────────────────────────────────────────────────────
 # HONESTY STATEMENT: DOES THIS PIPELINE CURRENTLY PASS?
 # ─────────────────────────────────────────────────────────────────────────────
-# Recorded here rather than in a README so it cannot drift away from the file it
-# describes. Status as of 2026-07-20, measured on the maintainer's machine
-# (Windows 11, Node v24.14.1, npm 11.11.0), not assumed:
 #
-#   job: build-and-test .......... SEE STATUS BLOCK BELOW (filled from a real run)
-#   job: pqc-kat ................. SEE STATUS BLOCK BELOW
-#   job: coverage ................ RUNS, but produces a SCOPED number, not a
-#                                  whole-repo number. See the long comment on
-#                                  that job. This is a measured limitation of a
-#                                  16 GB runner, not a choice to look good.
+# NO. `build-and-test` IS CURRENTLY RED. This is written here, at the top of the
+# file, because the alternative (shipping a pipeline tuned to look green) is the
+# specific failure this file exists to prevent.
+#
+# Status recorded from an actual run on 2026-07-20, not assumed. Command:
+#
+#   NODE_OPTIONS=--max-old-space-size=6144 npx hardhat test
+#
+# on Windows 11, Node v24.14.1, npm 11.11.0, 15.78 GB RAM. Result:
+#
+#   1,448 tests passing
+#       9 tests failing
+#       run ABORTED before finishing, exit 127, last line of output:
+#         `memory allocation of 3623878656 bytes failed`
+#
+# Note carefully: because the process was killed, mocha never printed its
+# summary. So even "1,448 passing / 9 failing" is a PARTIAL count taken by
+# counting result markers in the log. It is not the suite's totals, and the true
+# totals are currently unknown. We are not going to round that into a
+# comfortable number.
+#
+# TWO SEPARATE PROBLEMS, deliberately not conflated:
+#
+#   (1) MEMORY. The full suite does not fit in ~16 GB. The on-chain crypto
+#       suites (Falcon, ML-DSA, SPHINCS+) are enormously expensive to execute in
+#       an in-process EVM. A standard GitHub or Gitea runner has 16 GB, so
+#       `build-and-test` is EXPECTED to die the same way until the suite is
+#       sharded across jobs. That work is not done. The job is left in its
+#       honest failing state rather than trimmed until it fits.
+#
+#   (2) NINE REAL FAILURES. Grouped by cause:
+#
+#       * 6 in `AereEthLightClient (real EIP-2537 BLS, Prague)`. MISCONFIGURED
+#         RUN, not a contract defect. That suite lives in test/interop/ and has
+#         its own config (hardhat.config.interop.js) pinning the `prague`
+#         hardfork, because it needs the EIP-2537 BLS12-381 precompiles
+#         (0x0b..0x11). The default config pins `cancun`, where those
+#         precompiles do not exist, and `npx hardhat test` globs test/
+#         recursively and drags the interop suite in under the wrong hardfork.
+#         MEASURED: re-running that suite with `--config hardhat.config.interop.js`
+#         turns "hashes a message to G2 identically to noble hashToCurve" from
+#         failing to PASSING. The `interop` job below therefore runs it the
+#         correct way. This is not skipping an inconvenient suite; it is running
+#         each suite under the config it was written for, and the interop job is
+#         itself a hard gate.
+#
+#       * ...but that same corrected run then dies with a SEGMENTATION FAULT in
+#         node on `accepts a valid full-participation update and advances
+#         finality`. That is a hard crash in the EVM implementation's EIP-2537
+#         path, not something the Solidity can be blamed for and not something
+#         a config flag fixes. It is an open, unresolved blocker. The `interop`
+#         job is red because of it.
+#
+#       * 3 others, causes NOT yet diagnosed, listed so they are not lost:
+#           - AereCompliancePool fuzz: "survives 1500 randomized actions with
+#             all invariants intact"
+#           - INVARIANT AereGovernorV2: "post-creation locks never inflate a
+#             proposal's quorum; bounds + turnout rule hold"
+#           - INVARIANT AereLendingMarket: "drives multi-actor
+#             supply/borrow/repay/withdraw/liquidate across price moves"
+#         Because the run was killed before mocha's summary, the assertion text
+#         for these three was never printed. We have their titles and nothing
+#         more. Diagnosing them is outstanding work, and until it is done we
+#         cannot say whether they are product defects or run artifacts. We are
+#         not going to guess in public.
+#
+#   job: build-and-test .......... RED (memory abort + 9 failures, above)
+#   job: interop ................. RED (segfault in the EIP-2537 BLS path)
+#   job: pqc-kat ................. GREEN. MEASURED 2026-07-20 in a CLEAN
+#                                  directory (fresh `npm ci`, fresh compile),
+#                                  running this job's exact command in two
+#                                  parts: 60 passing (7s) exit 0, then 41
+#                                  passing (27s) exit 0. 101 passing, 0 failing,
+#                                  0 pending. Includes the official NIST
+#                                  Falcon-512, Falcon-1024 and SPHINCS+ (FIPS
+#                                  205 SLH-DSA ACVP) vectors, asserted in BOTH
+#                                  directions: genuine signature ACCEPTED, and
+#                                  tampered-signature / tampered-message /
+#                                  wrong-public-key all REJECTED.
+#   job: coverage ................ RED, most likely. MEASURED 2026-07-20: the
+#                                  coverage run failed at the COMPILE phase with
+#                                  `std::bad_alloc` out of solc itself, exit 1,
+#                                  after ~45 minutes, with the node process
+#                                  observed at 16.04 GB private bytes on a
+#                                  15.78 GB box. We have NO coverage number
+#                                  from today. None. Not a low one.
+#
+#                                  Two corrections worth carrying forward:
+#                                  (a) an earlier internal note recorded that the
+#                                  instrumented whole-repo COMPILE was solved.
+#                                  It did not reproduce.
+#                                  (b) `--testfiles` does NOT reduce compile
+#                                  cost. solidity-coverage instruments and
+#                                  compiles EVERY contract regardless;
+#                                  --testfiles only narrows which tests execute
+#                                  afterwards. So scoping by test file cannot
+#                                  rescue a run that dies during compilation.
+#                                  This job is left doing the real thing and
+#                                  failing honestly, rather than made green by
+#                                  lowering a threshold, shrinking the
+#                                  denominator via skipFiles, or adding
+#                                  continue-on-error.
 #
 # What this pipeline deliberately does NOT do, because each would be a way of
 # being green while being wrong:
@@ -157,7 +268,7 @@ jobs:
 
       - name: Upload compiled artifacts
         if: always()
-        uses: actions/upload-artifact@v3
+        uses: actions/upload-artifact@v4
         with:
           name: build-artifacts
           path: |
@@ -165,7 +276,45 @@ jobs:
           retention-days: 30
 
   # ───────────────────────────────────────────────────────────────────────────
-  # 2. PQC KNOWN-ANSWER TESTS, isolated so a crypto regression is legible.
+  # 2. ETHEREUM INTEROP, run under the config it was actually written for.
+  # ───────────────────────────────────────────────────────────────────────────
+  #
+  # test/interop/ needs the `prague` hardfork for the EIP-2537 BLS12-381
+  # precompiles (0x0b..0x11). The main config pins `cancun` to keep every other
+  # contract's bytecode byte-stable, so this suite ships its own config.
+  #
+  # WHY THIS IS A SEPARATE JOB AND NOT A SKIP. Running these tests under the
+  # default cancun config is simply the wrong runner setup, and it produces 6
+  # failures that say nothing about the contracts. Giving the suite its correct
+  # config is the fix. It is NOT an exemption: this job gates like any other and
+  # is currently RED (see the header: a segfault in the EVM's EIP-2537 path).
+  # Leaving it red is the point. If we wanted a green wall we would have deleted
+  # this job.
+  interop:
+    name: Ethereum interop (EIP-2537 BLS, prague hardfork)
+    runs-on: ubuntu-22.04
+    timeout-minutes: 60
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24.14.1'
+          cache: 'npm'
+
+      - name: Install from the lockfile
+        run: npm ci
+
+      - name: Interop suite (own config, prague hardfork)
+        # No continue-on-error. This job is expected to fail today and that
+        # failure is the accurate signal.
+        run: npx hardhat test --config hardhat.config.interop.js
+
+  # ───────────────────────────────────────────────────────────────────────────
+  # 3. PQC KNOWN-ANSWER TESTS, isolated so a crypto regression is legible.
   # ───────────────────────────────────────────────────────────────────────────
   #
   # These run inside the full suite too. They are ALSO run alone, because
@@ -222,7 +371,7 @@ jobs:
 
       - name: Upload KAT vectors used
         if: always()
-        uses: actions/upload-artifact@v3
+        uses: actions/upload-artifact@v4
         with:
           name: pqc-kat-vectors
           path: |
@@ -242,11 +391,30 @@ jobs:
   # A single-process whole-repo coverage run does not fit in a standard CI
   # runner's memory. Measured on a 15.78 GB / 33.78 GB-commit box, the process
   # reached the entire commit limit and was killed by the OS during the TEST
-  # phase. The COMPILE phase is solved: all contracts instrument and compile,
-  # and zero contracts are excluded from instrumentation. The remaining blocker
-  # is memory during test execution, caused by per-statement hit maps for the
-  # on-chain crypto suites, which execute tens of millions of statements per
-  # verify.
+  # phase when the full test set was in scope.
+  #
+  # CONTRADICTION RESOLVED, 2026-07-20. An earlier revision of this comment
+  # asserted "The COMPILE phase is solved: all contracts instrument and
+  # compile", while this same file's header recorded a compile-phase
+  # `std::bad_alloc`. Both could not be true, and shipping a file that
+  # contradicts itself about its own headline number is exactly the failure this
+  # pipeline exists to prevent. What is actually true, measured rather than
+  # asserted:
+  #
+  #   * The instrumented whole-repo compile is NOT reliable. It succeeded in an
+  #     earlier session and failed on 2026-07-20 with `std::bad_alloc` out of
+  #     solc after ~45 minutes. Same machine, same tree. It is
+  #     memory-pressure-dependent, not deterministic, and a 16 GB runner should
+  #     be expected to hit the failing side of that coin.
+  #   * Zero contracts are excluded from instrumentation. `.solcover.js` has an
+  #     empty `skipFiles`. MEASURED 2026-07-20: 294 files instrument.
+  #   * When the instrumented artifacts are already cached, the TEST phase and
+  #     report generation complete cleanly at small test scope. MEASURED
+  #     2026-07-20, exit 0, full report emitted over all 294 files.
+  #
+  # So the blocker is the cold instrumented compile, and secondarily test-phase
+  # memory at large scope. Not one single cause. Saying so costs nothing and
+  # keeps the file honest against its own header.
   #
   # The path to a real whole-repo number is sharding: run coverage over subsets
   # with --testfiles, then merge the per-shard istanbul JSONs. That merge is
@@ -303,7 +471,7 @@ jobs:
         # decides pass or fail. That distinction is the whole difference between
         # a debuggable pipeline and a dishonest one.
         if: always()
-        uses: actions/upload-artifact@v3
+        uses: actions/upload-artifact@v4
         with:
           name: coverage-report
           path: |

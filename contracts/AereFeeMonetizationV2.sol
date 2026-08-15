@@ -198,7 +198,7 @@ contract AereFeeMonetizationV2 is ERC721, Ownable, ReentrancyGuard {
 
     /// @notice Convenience: Foundation registers its OWN protocol contracts in
     ///         bulk. This is an onlyOwner ADMIN bootstrap (the FeeMonetization
-    ///         owner is the Foundation multisig) — it is NOT the permissionless
+    ///         owner is the Foundation account, a single-key EOA today, not a multisig) — it is NOT the permissionless
     ///         register() path and is NOT a squat vector: only the Foundation can
     ///         call it, and only for the contracts it operates.
     function registerBatch(address[] calldata contractAddrs, address payoutAddr)

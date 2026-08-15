@@ -2,6 +2,13 @@
   "name": "aere-contracts",
   "version": "1.0.0",
   "private": true,
+  "scripts": {
+    "clean": "hardhat clean",
+    "compile": "hardhat compile",
+    "test": "hardhat test",
+    "test:pqc": "hardhat test test/AereFalcon512Verifier.test.js test/AereFalcon1024Verifier.test.js test/AereSphincsVerifier.test.js test/AerePQCMessageVerifier.test.js test/AereCryptoRegistry.test.js test/AereCryptoRegistry.agility.test.js test/AereCryptoRegistry.newprecompiles.test.js",
+    "coverage": "hardhat coverage --config hardhat.config.coverage.js --testfiles \"{test/aere-fee-burn-vault.test.js,test/aere-sink-branch-coverage.test.js,test/saere-v2-fix.test.js,test/aeresink-conservation-invariant.test.js}\""
+  },
   "devDependencies": {
     "@noble/post-quantum": "^0.6.1",
     "@nomicfoundation/hardhat-toolbox": "^5.0.0",

@@ -25,7 +25,7 @@ import "@openzeppelin/contracts/access/Ownable.sol";
  *  so block explorers / the AERE indexer can display balances. The WRITE side
  *  of ERC-20 is deliberately bricked.
  *
- *  Owner = Foundation multisig. Ownable only manages the attestor allowlist;
+ *  Owner = Foundation account (single-key EOA today, not a multisig). Ownable only manages the attestor allowlist;
  *  the owner cannot move, mint to itself for transfer, or reduce balances.
  */
 contract AerePointsLedger is Ownable {

@@ -6,8 +6,16 @@ import "@openzeppelin/contracts/security/ReentrancyGuard.sol";
 
 /**
  * @title AereMiningDistributor
- * @notice Merkle-claim payout distributor for AireFlow / mining-subscription
- *         epoch rewards.
+ * @notice Generic Merkle-claim payout distributor, originally written for the
+ *         AireFlow / mining-subscription epoch payouts.
+ *
+ * @dev Its intended counterparty, AereMiningSubscription, is NOT OFFERED and NOT
+ *      DEPLOYED: Aere is a proof-of-authority chain with no mining, no hash rate
+ *      and no mining rewards. See the note at the top of
+ *      AereMiningSubscription.sol. The Merkle claim mechanism in this file is
+ *      generic and makes no claim about the source, size or existence of any
+ *      payout; amounts are whatever the Foundation posts in a root and funds.
+ *      No return of any kind is guaranteed or implied.
  *
  *  Workflow each epoch (default = 30 days, matches AereMiningSubscription):
  *

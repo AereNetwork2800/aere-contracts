@@ -19,7 +19,7 @@ describe("AereValidatorManifest", () => {
         DIGEST_A,
         "https://aere.network/.well-known/besu-image-digest",
         "AERE Foundation",
-        "EU-Central / DE / example-dc-1"
+        "EU-Central / DE"
       )
     ).to.emit(ds, "CommitmentDeclared");
     const c = await ds.commitmentOf(val1.address);

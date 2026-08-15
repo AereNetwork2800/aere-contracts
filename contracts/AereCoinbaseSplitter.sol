@@ -11,7 +11,8 @@ interface IBurnVault {
 /**
  * @title AereCoinbaseSplitter
  * @notice Routes validator coinbase rewards through an atomic split:
- *           burnBps to AereFeeBurnVault (default 3750 = 37.5%, matching whitepaper §3.3),
+ *           burnBps to AereFeeBurnVault (default 3750 = 37.5% of the VALIDATOR
+ *           COINBASE REWARD, not of transaction fees and not a base-fee burn),
  *           remainder back to the validator's address.
  *
  *   Validators (or their forwarder daemons) call `splitAndDistribute()` with
@@ -20,13 +21,21 @@ interface IBurnVault {
  *     2. Sends the remainder back to the validator's address.
  *     3. Emits Burned + Distributed events with cumulative totals.
  *
- *   Anyone can call this contract — there is no allowlist of "who can burn."
+ *   Anyone can call this contract. There is no allowlist of "who can burn."
  *   The splitter is owner-configurable only for the burnBps parameter and
  *   the burn-vault address; it cannot hold or steal funds.
  *
  *   Cumulative on-chain accounting allows /network-status to display a live
- *   burn rate, and any third-party explorer or analyst to verify the
- *   whitepaper §3.3 deflation claim in O(1) reads.
+ *   burn rate, and any third-party explorer or analyst to verify the realized
+ *   burn in O(1) reads.
+ *
+ *   MEASURED REALITY, and read this before quoting the 37.5% anywhere: the
+ *   burn is a percentage of validator coinbase revenue, and that revenue is
+ *   currently ZERO on chain 2800. AereFeeBurnVault holds approximately 0.137
+ *   AERE against a 2.8 billion fixed supply (eth_getBalance at block
+ *   10,571,949). 37.5% is a CONDITIONAL RATE on future revenue, not a
+ *   statement that tokens are being destroyed today. AERE is NOT deflationary
+ *   today, and this contract should never be cited as evidence that it is.
  */
 contract AereCoinbaseSplitter is Ownable, ReentrancyGuard {
     /// AereFeeBurnVault — where the burned portion goes.
