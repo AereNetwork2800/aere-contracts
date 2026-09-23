@@ -46,6 +46,18 @@ code in this repository.
   default (`test test ... junk`) used for local test signers.
 - `package.json` the dependency manifest.
 
+### `contracts/pqc-evidence/`: on-chain equivocation evidence (AIP-22 section 6; added 2026-09-23)
+
+`PqEquivocationEvidence` records, permanently and without any owner, that ONE validator row of a post-quantum registry epoch sealed
+two different consensus messages of the same type for the same height and round. It proves the row into the registry hash pinned on
+chain for the epoch in force (an 11-byte read-only getter, slot 0), rebuilds both signed pre-images exactly as the clients do, and
+verifies both Falcon-512 seals through the chain's precompile at `0x0AE1`. `contracts/pqc-evidence/test/MockFalcon512.sol` is a
+stand-in for that precompile used ONLY by the local tests (`test/evidence/`); real seals are checked against the live precompile.
+`test/evidence/ExercitiuEchivoc.java` is the program that produced the drill seals below, with the clients' own signing code.
+Measured on the public testnet 28001 on 2026-09-23, not on chain 2800: a drill instance recorded a PREPARE and a COMMIT equivocation
+of drill keys (322,404 and 303,103 gas), and an instance for the testnet's own registry epochs proves the rows of the live epoch and
+verifies live anchor seals through the contract. The procedure and the addresses are in the AIP-22 stage records (aere-research).
+
 ## Verify
 
 ```bash
