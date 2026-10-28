@@ -11,18 +11,28 @@ runtime through environment variables (see `hardhat.config.js`).
 
 ## Scope, stated up front
 
-Aere Network runs post-quantum signature verification natively on mainnet: Falcon-512 (`0x0AE1`),
-Falcon-1024 (`0x0AE2`), ML-DSA-44 (`0x0AE3`), SLH-DSA-128s (`0x0AE4`) and SHAKE256 (`0x0AE5`)
-have been live as precompiles since block 9,189,161. You can call them yourself against
+Aere Network runs post-quantum cryptography natively on mainnet: four signature verifiers,
+Falcon-512 (`0x0AE1`), Falcon-1024 (`0x0AE2`), ML-DSA-44 (`0x0AE3`) and SLH-DSA-128s (`0x0AE4`),
+and the SHAKE256 hash (`0x0AE5`) have been live as precompiles since block 9,189,161 (corrected
+2026-10-28: this listed SHAKE256 among the signature verifiers). You can call them yourself against
 `https://rpc.aere.network` without asking us for anything.
 
-**Consensus on chain 2800 is classical secp256k1 ECDSA QBFT on every block, with a post-quantum
-checkpoint every 32 blocks.** Since block 13,014,000 anchor blocks carry, under the block hash, a
-certificate of validator post-quantum seals (Falcon-512, with SLH-DSA-SHA2-128s as well since
-2026-09-04, at every 128th block since 2026-09-29; every anchor was 128 blocks apart from block
-17,225,968 to block 20,746,736). Since block 20,715,632 (2026-09-29) a node rejects an anchor block
-with fewer than seven valid seals per scheme, as many as the quorum of the ten validators (the seals prove those validators signed the block, not that it was decided, per the AIP-22 erratum of 2026-10-01); the minimum was
-three (f+1 of nine, not a quorum) from 2026-08-14 and six from 2026-08-21. That
+**Consensus on chain 2800 is QBFT with post-quantum layers on top of it, each dated
+(headers are still admitted on their ECDSA commit seals until AIP-22 stage 5).** Since block 13,014,000 every
+anchor block carries a certificate of validator post-quantum seals whose 32-byte digest sits under
+the block hash (Falcon-512, with SLH-DSA-SHA2-128s as well since 2026-09-04, at every 128th block
+since 2026-09-29; every anchor was 128 blocks apart from block 17,225,968 to block 20,746,736).
+Since block 20,715,632 (2026-09-29) a node rejects an anchor block with fewer than seven valid
+seals per scheme, as many as the quorum of the ten validators; the minimum was three (f+1 of nine,
+not a quorum) from 2026-08-14 and six from 2026-08-21. Below block 24,148,752 (AIP-22 stage R,
+2026-10-24) those seals proved that the validators signed the block, not that it was decided
+(AIP-22 erratum of 2026-10-01); from that block a certificate that carries the quorum of one round
+proves the decision. Every validator refuses a commit without a valid Falcon-512 seal of its
+author, and since block 24,300,000 (AIP-22 stage 4, 2026-10-25) the Besu-derived validators, nine
+of the ten, count a consensus vote only through the verified post-quantum seal of its author.
+(Corrected 2026-10-28: until that date this paragraph opened by calling consensus on chain 2800
+classical secp256k1 ECDSA QBFT on every block, and said without a date that the seals prove
+signing, not decision.) That
 checkpoint lives in the aere-node repository (patch 0003 and `anchor/`), not in this one: nothing in
 this repository makes consensus post-quantum, and the chain is not "post-quantum consensus" without
 that qualification (the per-block quorum claim published on 2026-08-15 was withdrawn on 2026-08-19).
@@ -34,8 +44,11 @@ Two further limits worth knowing before you judge anything else here:
 - The on-chain zero-knowledge verifiers are classical BN254. They are broken by Shor's algorithm
   like any other elliptic-curve construction, and we do not describe them as quantum-safe.
 
-The network is operated by nine Foundation-run validators (f=2, commit quorum 6 of 9; seven until
-2026-08-09), so its Nakamoto coefficient is effectively one today. That is a real limitation, it is on the roadmap, and it is not fixed by any
+The network is operated by ten Foundation-run validators since 2026-09-11 (f=3, commit quorum 7
+of 10; nine, with quorum 6 of 9, from 2026-08-09, and seven before; corrected 2026-10-28: this
+said nine), nine of them on the Besu-derived client and the tenth, since 2026-09-11, on a second,
+Nethermind-derived client that proposes and seals blocks, so its Nakamoto coefficient is
+effectively one today. That is a real limitation, it is on the roadmap, and it is not fixed by any
 code in this repository.
 
 ## Layout

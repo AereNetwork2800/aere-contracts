@@ -1,5 +1,7 @@
 # Formally analysed properties, AERE PQC contracts
 
+> **Note added 2026-10-28.** The note below is dated 2026-08-19 and describes that day. Since then the minimum certificate of an anchor block was raised to six valid seals on 2026-08-21 and, at block 20,715,632 (2026-09-29), to seven of each required scheme (Falcon-512, with SLH-DSA-SHA2-128s as well since 2026-09-04, at every 128th block since 2026-09-29), as many as the quorum of the ten validators; anchors were every 128th block from block 17,225,968 to block 20,746,736 and are every 32nd again since. How blocks are final on chain 2800 is set out, stage by stage and dated, in AIP-22. None of the contract properties analysed here depends on any of this.
+
 > **Note added 2026-08-19.** Statements in this document that consensus on chain 2800 is (or remains) classical secp256k1 ECDSA QBFT were written before the post-quantum header anchor went live, and remain true for block-by-block finality. Since block 13,014,000 anchor blocks (every 32nd block, on every one since block 13,889,296) also carry, under the block hash, a certificate of validator Falcon-512 seals, and since 2026-08-14 a node rejects an anchor block with fewer than three valid seals (f+1 of nine; eight or nine are carried in practice). That is a post-quantum checkpoint about every 16 seconds, not a per-block quorum: the claim published on 2026-08-15 that from block 14,050,000 no block finalizes without a post-quantum quorum was wrong (the per-block rule armed at that height is retired in the shipped code in favour of the anchor rules) and was withdrawn on 2026-08-19. Details: https://aere.network/quantum.html and the aere-node repository, anchor/README.md.
 
 Symbolic execution with **halmos 0.3.3** (Z3 4.12.6) over **Solidity 0.8.23** builds
@@ -140,8 +142,8 @@ vacuously passing.
 
 - Not "formally verified" as a blanket statement, only P1–P4, R1–R3 within the bounds above.
 - No claim about the PQC precompiles' cryptographic correctness (oracle assumption).
-- No claim about consensus: AERE consensus remains classical ECDSA QBFT; these are
-  application-layer contract properties only.
+- No claim about consensus: these are application-layer contract properties only (what
+  consensus on chain 2800 is, stage by stage and dated, is in AIP-22; corrected 2026-10-28: this line called AERE consensus classical ECDSA QBFT, in the present tense).
 - No proof for byte lengths / `_count` values outside the enumerated bounds.
 
 ---
@@ -243,8 +245,8 @@ real counterexample to a should-hold invariant was found.** One benign, non-expl
 observation: `AereAgentDID.authorize`'s overflow guard `s.spent + amount < s.spent` is
 **dead code** under Solidity-0.8 checked arithmetic (the addition reverts before the
 comparison can be true), it fails **safe** (revert = no state change), so it is a
-redundancy, **not a defect**. Consensus is unaffected: AERE remains classical ECDSA
-QBFT; these are application-layer contract properties only. "Proven" means only the
+redundancy, **not a defect**. Consensus is
+unaffected: these are application-layer contract properties only (corrected 2026-10-28: this sentence also called AERE classical ECDSA QBFT, in the present tense). "Proven" means only the
 specific properties + bounds + assumptions listed, **not** "formally verified" as a
 blanket claim.
 
@@ -326,5 +328,4 @@ controls fire as expected (confirming the guards are load-bearing). The only `sa
 result on a "should-hold" phrasing was the AereLendingMarket **L3-note**, which is
 a **1-wei rounding-dust** discrepancy in the protocol-favouring (safe) direction,
 documented above as expected DeFi rounding, **not a defect**. Consensus is
-unaffected: AERE remains classical ECDSA QBFT; these are application-layer
-contract properties only.
+unaffected: these are application-layer contract properties only (corrected 2026-10-28: this sentence also called AERE classical ECDSA QBFT, in the present tense).
