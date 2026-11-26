@@ -1,6 +1,6 @@
 # SURSE: de unde vin fixturile din acest director
 
-Act de provenienta pentru poarta de secrete (`scripts/poarta-secrete.cjs`, clasa COD TERT).
+Act de provenienta pentru poarta de secrete a pasului de publicare (clasa COD TERT).
 
 | fisier | ce e | de unde vine |
 |---|---|---|

@@ -13,9 +13,10 @@ Paths that DO resolve are written relative to a side-by-side checkout of the Aer
 repositories, so they begin with a repository name, for example
 `aere-contracts/contracts/pqc/AereCryptoRegistry.sol`.
 
-Unresolvable distinct paths in this repository: **4**.
+Unresolvable distinct paths in this repository: **3**.
+
+*Updated 2026-11-26:* one path fewer: test/fixtures/SURSE.md no longer cites a file of the private working tree.
 
 - `aerenew/scripts/deschise/flaguri-verify.cjs`  cited in: aere-contracts/VERIFY-POLICY.md
 - `bootnodes.txt`  cited in: aere-contracts/VERIFY-POLICY.md
 - `KNOWN-ISSUES.md`  cited in: aere-contracts/VERIFY-POLICY.md
-- `scripts/poarta-secrete.cjs`  cited in: aere-contracts/test/fixtures/SURSE.md
