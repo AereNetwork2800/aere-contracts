@@ -18,7 +18,7 @@ and the SHAKE256 hash (`0x0AE5`) have been live as precompiles since block 9,189
 `https://rpc.aere.network` without asking us for anything.
 
 **Consensus on chain 2800 is QBFT with post-quantum layers on top of it, each dated
-(since block 25,080,000, AIP-22 stage 5, headers no longer carry ECDSA commit seals and are admitted on the Falcon-512 seal of their proposer alone; a commit still carries the ECDSA commit seal of its validator as an additional check).** Since block 13,014,000 every
+(since block 25,080,000, AIP-22 stage 5, headers no longer carry ECDSA commit seals and are admitted on the Falcon-512 seal of their proposer alone; since block 31,992,200, under AIP-22 stage E, no consensus message, a commit included, carries an ECDSA signature).** Since block 13,014,000 every
 anchor block carries a certificate of validator post-quantum seals whose 32-byte digest sits under
 the block hash (Falcon-512, with SLH-DSA-SHA2-128s as well since 2026-09-04, at every 128th block
 since 2026-09-29; every anchor was 128 blocks apart from block 17,225,968 to block 20,746,736).
