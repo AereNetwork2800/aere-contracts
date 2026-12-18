@@ -66,7 +66,7 @@ describe("ERC-8004 V2 registries (draft-conformant)", function () {
 
     it("setAgentWallet: the NEW wallet proves control with an EIP-712 signature (EOA)", async function () {
       await idr.connect(owner)["register()"]();
-      const deadline = Math.floor(Date.now() / 1000) + 3600;
+      const deadline = (await ethers.provider.getBlock("latest")).timestamp + 3600; // chain time, not wall clock: earlier suites move the chain clock years ahead
       const sig = await walletSig(wallet2, 1, wallet2.address, owner.address, deadline);
       await expect(idr.connect(owner).setAgentWallet(1, wallet2.address, deadline, sig)).to.emit(idr, "MetadataSet");
       expect(await idr.getAgentWallet(1)).to.equal(wallet2.address);
@@ -75,7 +75,7 @@ describe("ERC-8004 V2 registries (draft-conformant)", function () {
 
     it("setAgentWallet negatives: wrong signer, expired deadline, signature bound to another owner, non-owner caller", async function () {
       await idr.connect(owner)["register()"]();
-      const deadline = Math.floor(Date.now() / 1000) + 3600;
+      const deadline = (await ethers.provider.getBlock("latest")).timestamp + 3600; // chain time, not wall clock: earlier suites move the chain clock years ahead
       const wrong = await walletSig(other, 1, wallet2.address, owner.address, deadline);       // signed by someone else
       await expect(idr.connect(owner).setAgentWallet(1, wallet2.address, deadline, wrong)).to.be.revertedWithCustomError(idr, "InvalidWalletSignature");
       const good = await walletSig(wallet2, 1, wallet2.address, owner.address, 1);              // expired
@@ -90,7 +90,7 @@ describe("ERC-8004 V2 registries (draft-conformant)", function () {
       await idr.connect(owner)["register()"]();
       const cw = await (await ethers.getContractFactory("Mock1271Wallet")).deploy(wallet2.address);
       const cwAddr = await cw.getAddress();
-      const deadline = Math.floor(Date.now() / 1000) + 3600;
+      const deadline = (await ethers.provider.getBlock("latest")).timestamp + 3600; // chain time, not wall clock: earlier suites move the chain clock years ahead
       const sig = await walletSig(wallet2, 1, cwAddr, owner.address, deadline);   // the contract wallet's owner signs
       await idr.connect(owner).setAgentWallet(1, cwAddr, deadline, sig);
       expect(await idr.getAgentWallet(1)).to.equal(cwAddr);

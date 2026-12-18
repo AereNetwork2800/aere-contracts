@@ -280,6 +280,10 @@ jobs:
         # and are not run here; the list below refuses to run if it found fewer than 20 files, so a wrong glob cannot pass empty.
         env:
           NODE_OPTIONS: --max-old-space-size=4096
+          # 2026-12-18: an empty CI selects the spec reporter (hardhat.config.js uses json when CI is set). The json reporter writes
+          # its whole report in one block at the end, and the process exits before the runner reads all of it: on the first sharded
+          # run, lots 3 and 4 printed no failure list at all. The spec reporter prints each failure as it happens.
+          CI: ""
         run: |
           mapfile -t ALL < <(ls test/*.test.js | grep -v '[.]live[.]test[.]js$' | sort)
           N=${#ALL[@]}

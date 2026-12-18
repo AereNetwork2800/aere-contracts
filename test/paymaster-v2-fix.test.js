@@ -137,7 +137,7 @@ describe("AereStakeQuotaPaymasterV2 — fixes vs REAL AereStaking + AereLockedSt
       await ep.getAddress(), await realStaking.getAddress(), await mock.getAddress()
     );
     await pm.waitForDeployment();
-    const far = BigInt(Math.floor(Date.now() / 1000) + 3650 * DAY);
+    const far = BigInt((await ethers.provider.getBlock("latest")).timestamp /* chain time, not wall clock: earlier suites move the chain clock */ + 3650 * DAY);
     // 150 active locks of 1 AERE each.
     await mock.seed(user.address, 60, ONE, far, { gasLimit: 15_000_000 });
     await mock.seed(user.address, 60, ONE, far, { gasLimit: 15_000_000 });
@@ -183,7 +183,7 @@ describe("AereStakeQuotaPaymasterV2 — fixes vs REAL AereStaking + AereLockedSt
       await ep.getAddress(), await realStaking.getAddress(), await mock.getAddress()
     );
     await pm.waitForDeployment();
-    const far = BigInt(Math.floor(Date.now() / 1000) + 3650 * DAY);
+    const far = BigInt((await ethers.provider.getBlock("latest")).timestamp /* chain time, not wall clock: earlier suites move the chain clock */ + 3650 * DAY);
     await mock.seed(user.address, 1, 1000n * ONE, far);
     expect(await pm.stakedOf(user.address)).to.equal(1000n * ONE);
     await mock.setBoom(true); // lockCount now reverts

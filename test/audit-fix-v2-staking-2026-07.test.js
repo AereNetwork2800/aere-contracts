@@ -14,7 +14,7 @@
 // so owner-only slash / setRewardRateBps can be exercised.
 
 const { expect } = require("chai");
-const { ethers } = require("hardhat");
+const { ethers, network } = require("hardhat");
 
 const ONE = 10n ** 18n;
 const BPS_DENOM = 10000n;
@@ -43,6 +43,11 @@ async function ts() {
 }
 
 describe("AereStakingV2 — audit fixes (V1 reproduces, V2 corrects)", function () {
+  // 2026-09-05: this suite moves the chain clock forward and never moves it back; in a whole-suite run the suites after it
+  // saw a chain years ahead of the wall clock (EIP-712 deadlines expired, daily quotas on the wrong day). Snapshot and revert.
+  let __snap;
+  before(async function () { __snap = await network.provider.send("evm_snapshot", []); });
+  after(async function () { await network.provider.send("evm_revert", [__snap]); });
   this.timeout(300000);
 
   // ───────────────────────── F2 ─────────────────────────
