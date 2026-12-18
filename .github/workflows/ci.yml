@@ -47,7 +47,16 @@
 #
 # UPDATE 2026-12-18: the suite is now sharded into four lots (see the job), the work this statement said was not done, and
 # hardhat.config.interop.js is now part of this repository (its absence, not the code, made the interop job fail on GitHub on
-# 2026-12-18). The statuses below are from 2026-07-20 and are kept as written; the first run after this change re-measures them.
+# 2026-12-18). The statuses below are from 2026-07-20 and are kept as written.
+#
+# MEASURED 2026-12-18, on GitHub (run 50252016093 of AereNetwork2800/aere-contracts, commit bdf9a94): every job GREEN, the
+# first fully green run of this file: the four test lots, the ML-DSA-44 verifier (its 15 ACVP vectors under forge), the
+# Ethereum interop suite, the PQC known-answer tests and coverage. What it took, in five commits that day: a readable reporter
+# on CI, test fixes that only change the tests (the chain clock instead of the wall clock, dependencies taken from this package
+# instead of a sibling checkout, the Electra light-client indices, a funded account, a missing mock function), the interop
+# config, and the heavy ML-DSA vectors moved to forge. No contract changed. One cross-repository check (the SDK order builder)
+# is skipped, with a message, when no built sdk-js checkout sits next to this one. This file is not run on git.aere.network:
+# the forge has no runners.
 #
 # AS OF 2026-07-20:
 # NO. `build-and-test` IS CURRENTLY RED. This is written here, at the top of the
@@ -318,7 +327,8 @@ jobs:
   # default cancun config is simply the wrong runner setup, and it produces 6
   # failures that say nothing about the contracts. Giving the suite its correct
   # config is the fix. It is NOT an exemption: this job gates like any other and
-  # is currently RED (see the header: a segfault in the EVM's EIP-2537 path).
+  # was RED from July (a segfault in the EVM's EIP-2537 path, then the missing config file); GREEN since 2026-12-18 with the
+  # config in the repository and the tests on the Electra indices the contract targets.
   # Leaving it red is the point. If we wanted a green wall we would have deleted
   # this job.
   interop:
