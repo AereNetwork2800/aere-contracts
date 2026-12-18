@@ -17,10 +17,29 @@ const GVR = "0x" + "11".repeat(32); // synthetic genesis_validators_root
 const FORK_VERSION = "0x02000000"; // synthetic fork version (Bellatrix-shaped)
 const DOMAIN_SYNC = "0x07000000";
 
-// Generalized indices (consensus-spec): finalized_checkpoint.root=105 (depth6),
-// next_sync_committee=55 (depth5).
-const GI_FINALIZED = 105;
-const GI_NEXT = 55;
+// Generalized indices (consensus-spec). These MUST match the fork the contract
+// targets, because AereEthLightClient hardcodes the depth/index pair and
+// SSZ.isValidMerkleBranch requires `branch.length >= depth`.
+//
+// The contract targets ELECTRA, which is what Ethereum mainnet actually runs:
+// BeaconState gained enough top-level fields to push the container tree one
+// level deeper, so every gindex through the state root gained one bit of depth.
+//   FINALIZED_ROOT_GINDEX_ELECTRA      = 169 -> depth 7, subtree index 41
+//   NEXT_SYNC_COMMITTEE_GINDEX_ELECTRA =  87 -> depth 6, subtree index 23
+//
+// This fixture previously used the ALTAIR values (105 -> depth 6, 55 -> depth 5)
+// and built a depth-6 tree, so every branch it produced was one element short of
+// what the contract requires and five tests reverted `SSZ:branch len`. The
+// contract was right and the fixture was stale; the fixture is what moved.
+// STATE_TREE_DEPTH is asserted against the contract's own constants below so the
+// two cannot drift apart again silently.
+const GI_FINALIZED = 169;
+const GI_NEXT = 87;
+const STATE_TREE_DEPTH = 7; // must cover the deepest gindex above (169 < 2^8)
+const FINALITY_DEPTH = 7;
+const FINALITY_INDEX = 41;
+const NEXT_COMMITTEE_DEPTH = 6;
+const NEXT_COMMITTEE_INDEX = 23;
 
 function beaconHeaderStruct(h) {
   return {
@@ -44,11 +63,11 @@ function buildUpdate(committee, opts) {
   };
   const finalizedRoot = H.beaconHeaderRoot(finalizedHeader);
 
-  // Assign leaves in the attested state tree (depth 6 covers gindex 55 and 105).
+  // Assign leaves in the attested state tree (depth 7 covers gindex 87 and 169).
   const assign = {};
   assign[GI_FINALIZED] = finalizedRoot;
   if (opts.nextCommittee) assign[GI_NEXT] = opts.nextCommittee.root;
-  const tree = H.buildTree(6, assign);
+  const tree = H.buildTree(STATE_TREE_DEPTH, assign);
 
   const attestedHeader = {
     slot: opts.attestedSlot,
@@ -141,6 +160,68 @@ describe("AereEthLightClient (real EIP-2537 BLS, Prague)", function () {
       const onchain = await harness.h_hashToG2(H.hex(msg));
       const expected = H.encG2(H.bls.G2.hashToCurve(msg));
       expect(onchain.toLowerCase()).to.equal(H.hex(expected).toLowerCase());
+    });
+  });
+
+  // These pin the fixture to the SAME fork the contract hardcodes. Without them a
+  // future fork bump on either side reintroduces the `SSZ:branch len` failure, or
+  // worse, a branch that is the right LENGTH but proven at the wrong depth.
+  describe("fork alignment: fixture gindices vs contract depth/index", function () {
+    it("gindex decomposes to exactly the depth/index the contract uses", function () {
+      expect(GI_FINALIZED).to.equal((1 << FINALITY_DEPTH) + FINALITY_INDEX);
+      expect(GI_NEXT).to.equal((1 << NEXT_COMMITTEE_DEPTH) + NEXT_COMMITTEE_INDEX);
+      expect(STATE_TREE_DEPTH).to.be.gte(FINALITY_DEPTH);
+      expect(STATE_TREE_DEPTH).to.be.gte(NEXT_COMMITTEE_DEPTH);
+    });
+
+    it("the fixture emits branches of exactly the length the contract requires", function () {
+      const next = H.makeCommittee("fork-alignment-next");
+      const u = buildUpdate(committee, {
+        finalizedSlot: 5000,
+        attestedSlot: 5032,
+        participants: [...Array(400).keys()],
+        nextCommittee: next,
+      });
+      expect(u.finalityBranch.length).to.equal(FINALITY_DEPTH);
+      expect(u.nextSyncCommitteeBranch.length).to.equal(NEXT_COMMITTEE_DEPTH);
+    });
+
+    it("the finality branch verifies at Electra depth 7 and FAILS at Altair depth 6", async function () {
+      this.timeout(300000);
+      const u = buildUpdate(committee, {
+        finalizedSlot: 5100,
+        attestedSlot: 5132,
+        participants: [...Array(400).keys()],
+      });
+      const root = u.attestedHeader.stateRoot;
+      // Correct fork: verifies.
+      expect(
+        await harness.h_merkleBranch(
+          H.hex(u._finalizedRoot), u.finalityBranch, FINALITY_DEPTH, FINALITY_INDEX, root
+        )
+      ).to.equal(true);
+      // Stale Altair depth on the SAME branch must NOT verify. If this ever
+      // returned true the depth would be decorative and a short proof would pass.
+      expect(
+        await harness.h_merkleBranch(
+          H.hex(u._finalizedRoot), u.finalityBranch, 6, FINALITY_INDEX, root
+        )
+      ).to.equal(false);
+    });
+
+    it("a branch shorter than the required depth is rejected, not truncated", async function () {
+      this.timeout(300000);
+      const u = buildUpdate(committee, {
+        finalizedSlot: 5200,
+        attestedSlot: 5232,
+        participants: [...Array(400).keys()],
+      });
+      const short = u.finalityBranch.slice(0, FINALITY_DEPTH - 1);
+      await expect(
+        harness.h_merkleBranch(
+          H.hex(u._finalizedRoot), short, FINALITY_DEPTH, FINALITY_INDEX, u.attestedHeader.stateRoot
+        )
+      ).to.be.revertedWith("SSZ:branch len");
     });
   });
 

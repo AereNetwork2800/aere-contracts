@@ -285,7 +285,9 @@ jobs:
           # run, lots 3 and 4 printed no failure list at all. The spec reporter prints each failure as it happens.
           CI: ""
         run: |
-          mapfile -t ALL < <(ls test/*.test.js | grep -v '[.]live[.]test[.]js$' | sort)
+          # mldsa44Verifier.test.js runs alone in its own job (mldsa44-verifier below): one verify peaks at about 6 GB of native memory
+          # in Hardhat's EVM, and in a lot of 36 files the runner was shut down in the middle of it (2026-12-18).
+          mapfile -t ALL < <(ls test/*.test.js | grep -v '[.]live[.]test[.]js$' | grep -v '^test/mldsa44Verifier[.]test[.]js$' | sort)
           N=${#ALL[@]}
           if [ "$N" -lt 20 ]; then echo "REFUSED: found only $N test files; the list looks wrong"; exit 1; fi
           SEL=()
@@ -341,6 +343,35 @@ jobs:
         # No continue-on-error. This job is expected to fail today and that
         # failure is the accurate signal.
         run: npx hardhat test --config hardhat.config.interop.js
+
+  mldsa44-verifier:
+    # The ML-DSA-44 Solidity verifier suite, alone in a fresh process, with the flags its own header asks for (a larger JS stack and
+    # V8 heap). It is not part of the four lots: one verify peaks at about 6 GB of native memory (measured 2026-08-03), so it needs
+    # the runner to itself.
+    name: ML-DSA-44 Solidity verifier (one heavy suite, alone)
+    runs-on: ubuntu-22.04
+    timeout-minutes: 60
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24.14.1'
+          cache: 'npm'
+
+      - name: Install from the lockfile
+        run: npm ci
+
+      - name: Compile contracts
+        run: npx hardhat compile
+
+      - name: ML-DSA-44 verifier suite
+        env:
+          CI: ""
+        run: node --stack-size=8000 --max-old-space-size=8192 ./node_modules/hardhat/internal/cli/bootstrap.js test test/mldsa44Verifier.test.js
 
   # ───────────────────────────────────────────────────────────────────────────
   # 3. PQC KNOWN-ANSWER TESTS, isolated so a crypto regression is legible.

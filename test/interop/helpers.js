@@ -1,8 +1,11 @@
 // -----------------------------------------------------------------------------
 // Test helpers for the Ethereum-interop light client.
 //
-// These build a SYNTHETIC (but structurally spec-correct) Altair light-client
-// update using REAL BLS12-381 cryptography from @noble/curves. The BLS signatures
+// These build a SYNTHETIC (but structurally spec-correct) ELECTRA light-client
+// update using REAL BLS12-381 cryptography from @noble/curves. Electra, not
+// Altair: the caller supplies the generalized indices, and the light client
+// contract targets the Electra BeaconState layout that Ethereum mainnet runs.
+// The BLS signatures
 // are genuine; hash-to-curve, aggregation and the pairing check are verified on
 // chain against AERE's LIVE EIP-2537 precompiles (Prague). The SSZ roots and Merkle
 // branches are computed here with the SAME algorithm the Solidity contract uses, so

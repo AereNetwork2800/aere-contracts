@@ -353,8 +353,9 @@ describe("AerePQCTxAccount (post-quantum-authorized ERC-4337 account)", function
     const HEAVY = { gasLimit: 400_000_000 };
 
     before(async function () {
-      const nobleFalcon = path.resolve(__dirname, "../../sdk-js/node_modules/@noble/post-quantum/falcon.js");
-      ({ falcon512 } = await import(pathToFileURL(nobleFalcon).href));
+      // 2026-12-18: the Falcon implementation is a dependency of this package (@noble/post-quantum 0.6.1); it was read from a sibling
+      // sdk-js checkout that exists in the development tree but not in the published package, so these suites could not start there.
+      ({ falcon512 } = await import("@noble/post-quantum/falcon.js"));
 
       const V = await ethers.getContractFactory("AereFalcon512Verifier");
       const verifier = await V.deploy();
