@@ -45,6 +45,11 @@
 # HONESTY STATEMENT: DOES THIS PIPELINE CURRENTLY PASS?
 # ─────────────────────────────────────────────────────────────────────────────
 #
+# UPDATE 2026-12-18: the suite is now sharded into four lots (see the job), the work this statement said was not done, and
+# hardhat.config.interop.js is now part of this repository (its absence, not the code, made the interop job fail on GitHub on
+# 2026-12-18). The statuses below are from 2026-07-20 and are kept as written; the first run after this change re-measures them.
+#
+# AS OF 2026-07-20:
 # NO. `build-and-test` IS CURRENTLY RED. This is written here, at the top of the
 # file, because the alternative (shipping a pipeline tuned to look green) is the
 # specific failure this file exists to prevent.
@@ -181,7 +186,7 @@ permissions:
 # This is a public CI on a public repository. It has NO access to, and must
 # never be given access to:
 #
-#   * validator signing keys for the 7 chain-2800 validators;
+#   * validator signing keys for the chain-2800 validators;
 #   * any deploy key, funded account private key, or mnemonic with a balance;
 #   * infrastructure credentials (SSH, cloud provider API, DNS, TLS private keys);
 #   * RPC admin or any authenticated write endpoint;
@@ -226,9 +231,17 @@ jobs:
   # 1. THE GATE. Clean-checkout install, compile, full suite. No exceptions.
   # ───────────────────────────────────────────────────────────────────────────
   build-and-test:
-    name: Install (lockfile) → compile → full test suite
+    # 2026-12-18: the suite runs in four lots (a rotation over test/*.test.js, so the lots are balanced), each under an explicit
+    # 4 GB heap. One process for the whole suite grows past what a standard runner has (memory accumulates BETWEEN files: the
+    # largest files pass in seconds under 3 GB on their own), and a job killed by the system does not say which test it was
+    # running. fail-fast is false on purpose: a red lot must not hide what the other three would have said.
+    name: Install (lockfile) → compile → tests (lot ${{ matrix.lot }} of 4)
     runs-on: ubuntu-22.04
-    timeout-minutes: 90
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        lot: [1, 2, 3, 4]
 
     steps:
       - name: Checkout
@@ -262,15 +275,27 @@ jobs:
       - name: Compile contracts
         run: npx hardhat compile
 
-      - name: Full test suite
-        # THE GATE. No continue-on-error. A single failing test fails the run.
-        run: npx hardhat test
+      - name: Tests, lot ${{ matrix.lot }} of 4
+        # THE GATE. No continue-on-error. A single failing test fails the run. Files named *.live.test.js need a running chain
+        # and are not run here; the list below refuses to run if it found fewer than 20 files, so a wrong glob cannot pass empty.
+        env:
+          NODE_OPTIONS: --max-old-space-size=4096
+        run: |
+          mapfile -t ALL < <(ls test/*.test.js | grep -v '[.]live[.]test[.]js$' | sort)
+          N=${#ALL[@]}
+          if [ "$N" -lt 20 ]; then echo "REFUSED: found only $N test files; the list looks wrong"; exit 1; fi
+          SEL=()
+          j=$(( ${{ matrix.lot }} - 1 ))
+          while [ "$j" -lt "$N" ]; do SEL+=("${ALL[$j]}"); j=$(( j + 4 )); done
+          echo "lot ${{ matrix.lot }}: ${#SEL[@]} files of $N"
+          for f in "${SEL[@]}"; do echo "  $f"; done
+          npx hardhat test "${SEL[@]}"
 
       - name: Upload compiled artifacts
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: build-artifacts
+          name: build-artifacts-lot-${{ matrix.lot }}
           path: |
             artifacts/
           retention-days: 30
