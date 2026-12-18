@@ -532,8 +532,13 @@ describe("PQC-authorized intents (Falcon/ML-DSA ERC-7683 orders)", function () {
       const ctx = await deployStack(1);
       ctx._now = await latestTs();
 
-      // Load the built SDK order-builder (ESM dist).
+      // Load the built SDK order-builder (ESM dist). The SDK is its own repository (sdk-js); this cross-check needs a BUILT
+      // checkout of it next to this one. Without one the test says so and is skipped (pending), it does not pass.
       const sdkPath = path.resolve(__dirname, "../../sdk-js/dist/intents/index.js");
+      if (!require("fs").existsSync(sdkPath)) {
+        console.log("      (skipped: no built sdk-js checkout at " + sdkPath + ")");
+        this.skip();
+      }
       const sdk = await import(pathToFileURL(sdkPath).href);
 
       // Falcon-512 keypair via the SDK.

@@ -460,6 +460,9 @@ describe("AereStakeQuotaPaymaster", () => {
     });
 
     it("FINDING(HIGH): a staker with a lock can NEVER be sponsored (validate reverts)", async () => {
+      // 2026-12-18: this stakes 5,000 and assumed a fresh 10,000-ETH account; earlier suites in the same process spend it
+      // (on the sharded CI run `user` held about 60), so the balance is set here instead of inherited.
+      await network.provider.send("hardhat_setBalance", [user.address, "0x" + (10000n * ONE).toString(16)]);
       await realLocked.connect(user).stake(0, { value: 5000n * ONE });
       // validate -> dailyQuotaOf -> stakedOf -> revert. Hard DoS for any locker.
       await expect(
