@@ -345,9 +345,10 @@ jobs:
         run: npx hardhat test --config hardhat.config.interop.js
 
   mldsa44-verifier:
-    # The ML-DSA-44 Solidity verifier suite, alone in a fresh process, with the flags its own header asks for (a larger JS stack and
-    # V8 heap). It is not part of the four lots: one verify peaks at about 6 GB of native memory (measured 2026-08-03), so it needs
-    # the runner to itself.
+    # The ML-DSA-44 Solidity verifier suite. One verify() is 52.9M gas, and Hardhat's EVM keeps a native trace item per executed
+    # opcode (one call peaked at 6.2 GB, measured 2026-08-03; on 2026-12-18 it took down a GitHub runner even alone). So the 15
+    # official ACVP vectors run under forge (revm, no step trace) from foundry.toml [profile.mldsa], and the Hardhat suite runs the
+    # cheap paths and shells out to forge for the heavy ones; a missing forge is a FAILURE, not a skip.
     name: ML-DSA-44 Solidity verifier (one heavy suite, alone)
     runs-on: ubuntu-22.04
     timeout-minutes: 60
@@ -368,10 +369,16 @@ jobs:
       - name: Compile contracts
         run: npx hardhat compile
 
-      - name: ML-DSA-44 verifier suite
+      - name: Install Foundry (forge) for the heavy vectors
+        # pinned to the commit behind the v1 tag of the official action (read 2026-12-18), forge itself pinned to v1.7.1
+        uses: foundry-rs/foundry-toolchain@dba66c27052e63476d886f22216e119ba7e615bf
+        with:
+          version: v1.7.1
+
+      - name: ML-DSA-44 verifier suite (Hardhat paths + forge ACVP vectors)
         env:
           CI: ""
-        run: node --stack-size=8000 --max-old-space-size=8192 ./node_modules/hardhat/internal/cli/bootstrap.js test test/mldsa44Verifier.test.js
+        run: npx hardhat test test/mldsa44Verifier.test.js
 
   # ───────────────────────────────────────────────────────────────────────────
   # 3. PQC KNOWN-ANSWER TESTS, isolated so a crypto regression is legible.

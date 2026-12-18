@@ -1,0 +1,96 @@
+# ---------------------------------------------------------------------------
+# ADDITIVE Foundry + Halmos config, layered beside the existing Hardhat project.
+#
+# It does NOT disturb Hardhat: it uses its own out/ and cache/ directories
+# (out-forge / cache-forge) so `hardhat compile` (artifacts/, cache/) is
+# untouched, and it scopes `src` to the PQC contracts under formal analysis
+# rather than the whole tree. OZ is remapped to the already-installed
+# node_modules copy that Hardhat uses, so there is a single source of truth
+# for the library version (OpenZeppelin 4.9.6).
+#
+# Used only for symbolic execution (halmos) and forge compilation of the PQC
+# contracts. The Hardhat unit-test suite remains the functional test surface.
+# ---------------------------------------------------------------------------
+[profile.default]
+src = 'contracts/pqc'
+test = 'test/formal'
+out = 'out-forge'
+cache_path = 'cache-forge'
+libs = ['node_modules']
+solc = '0.8.23'
+optimizer = true
+optimizer_runs = 200
+# via_ir is REQUIRED, not a preference. Without it `forge test` fails to compile
+# at all: contracts/intents/AereSpokePool.sol line 586 hits "Stack too deep" in
+# the legacy codegen, which is why forge had never produced a passing run in
+# this repo. halmos is invoked with --via-ir for the same reason (see the header
+# of test/formal/AereSpokePool.symbolic.t.sol), so this also keeps the forge
+# build and the symbolic build on the same compilation pipeline.
+via_ir = true
+# The pqc/ folder also holds legacy pure-EVM verifier / account contracts that hit
+# "stack too deep" without via-ir and are NOT needed here (AerePQCAttestation and
+# AereCryptoRegistry import none of them). Skip them so the formal build stays fast
+# and via-ir-free. This does not touch Hardhat, which compiles the full set.
+skip = [
+    '*Verifier.sol',
+    '*Account.sol',
+    '*AccountFactory.sol',
+    '*Attestor.sol',
+    '*HybridAuth.sol',
+]
+remappings = [
+    '@openzeppelin/contracts/=node_modules/@openzeppelin/contracts/',
+    'forge-std/=test/formal/forge-std-shim/',
+]
+
+# Halmos reuses the [profile.default] build above. Its solver/loop/byte-length
+# options are passed on the CLI (see PROVEN-PROPERTIES.md) rather than here, so
+# the exact bounds each proof relies on are explicit and reproducible.
+
+# ---------------------------------------------------------------------------
+# [profile.mldsa] — the ACVP known-answer suite for AereMLDSA44Verifier.
+#
+# WHY A SEPARATE PROFILE AND NOT HARDHAT (measured, not assumed):
+# one `verify()` costs 52.9M gas. Hardhat's EDR collects a trace item per
+# executed opcode in native Rust memory whether or not anything consumes it
+# (hardhat/internal/hardhat-network/provider/provider.js gates only the FFI
+# marshalling on `needsTraces`, never the collection). Measured on this
+# machine 2026-08-03: a single raw eth_call of verify() peaked at 6218 MB RSS
+# while the V8 heap stayed at 33 MB. When the machine's commit headroom drops
+# below that the process aborts with `memory allocation of 7247757312 bytes
+# failed` and exit code 127 — not a test result at all. revm under forge runs
+# the same bytecode with no step trace, so the whole 15/15 suite fits in
+# ordinary memory.
+#
+# Compiler settings deliberately MIRROR hardhat.config.js's 0.8.23 profile
+# (optimizer on, runs = 1, via_ir = true) so forge exercises the same codegen
+# pipeline the deployed artifact was built with.
+# ---------------------------------------------------------------------------
+[profile.mldsa]
+src = 'contracts/pqc'
+test = 'test/foundry-mldsa'
+out = 'out-forge-mldsa'
+cache_path = 'cache-forge-mldsa'
+libs = ['node_modules']
+solc = '0.8.23'
+optimizer = true
+optimizer_runs = 1
+via_ir = true
+# Build ONLY the verifier under test; the rest of pqc/ is irrelevant here and
+# via-ir compilation of the whole folder is slow.
+skip = [
+    '*Account.sol',
+    '*AccountFactory.sol',
+    '*Attestor.sol',
+    '*HybridAuth.sol',
+    'AereFalcon*.sol',
+    'AereSLHDSA*.sol',
+    'AerePQC*.sol',
+    'AereCryptoRegistry.sol',
+]
+remappings = [
+    '@openzeppelin/contracts/=node_modules/@openzeppelin/contracts/',
+]
+# The KAT vectors are read from disk at test time so the fixture stays the one
+# and only source of truth, shared with the Hardhat suite.
+fs_permissions = [{ access = "read", path = "./test/fixtures" }]

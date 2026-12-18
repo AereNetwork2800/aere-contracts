@@ -65,3 +65,9 @@ __pycache__/
 # Python environments
 .venv/
 venv/
+
+# forge outputs (foundry.toml: [profile.default] and [profile.mldsa]); added 2026-12-18 with the forge ACVP suite
+out-forge/
+cache-forge/
+out-forge-mldsa/
+cache-forge-mldsa/
